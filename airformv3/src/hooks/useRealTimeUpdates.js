@@ -9,7 +9,7 @@ export const useRealTimeUpdates = (onUpdate) => {
     if (!userData?.userId) return;
 
     // Create EventSource connection
-    const eventSource = new EventSource(`http://localhost:3001/api/events/${userData.userId}`);
+    const eventSource = new EventSource(`http://localhost:5000/api/events/${userData.userId}`);
     eventSourceRef.current = eventSource;
 
     eventSource.onopen = () => {

@@ -2,6 +2,16 @@ import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { loginUser, isAuthenticated } from "../../utils/auth";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 
 export function LoginForm() {
   const navigate = useNavigate();
@@ -74,149 +84,94 @@ export function LoginForm() {
         transition={{ duration: 0.6, ease: "easeOut" }}
         className="relative z-10 w-full max-w-md mx-4"
       >
-        <div 
-          className="rounded-3xl p-8 relative overflow-hidden shadow-2xl"
-          style={{
-            background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.7) 50%, rgba(255, 255, 255, 0.8) 100%)',
-            backdropFilter: 'blur(20px)',
-            filter: 'drop-shadow(0 25px 50px rgba(0, 0, 0, 0.1))',
-            border: '1px solid rgba(0, 0, 0, 0.1)'
-          }}
-        >
-          <form onSubmit={handleLogin} className="space-y-6">
-            {/* Header */}
-            <div className="text-center mb-8">
-              <motion.div
-                initial={{ opacity: 0, y: -20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2, duration: 0.5 }}
-              >
-                <h1 className="text-3xl font-bold text-gray-800 mb-2 bg-gradient-to-r from-gray-800 to-gray-600 bg-clip-text text-transparent">
-                  Welcome Back
-                </h1>
-                <p className="text-gray-600">Sign in to your account</p>
-              </motion.div>
-            </div>
-
-            {/* Email Input */}
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.3, duration: 0.5 }}
-            >
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Email
-              </label>
-              <input
-                type="email"
-                name="email"
-                value={form.email}
-                onChange={handleChange}
-                required
-                className="w-full px-4 py-3 rounded-xl outline-none transition-all duration-300 placeholder-gray-400 text-gray-800 focus:ring-2 focus:ring-gray-300 focus:border-gray-400"
-                style={{
-                  backgroundColor: 'rgba(255, 255, 255, 0.8)',
-                  backdropFilter: 'blur(20px)',
-                  border: '1px solid rgba(0, 0, 0, 0.1)'
-                }}
-                placeholder="Enter your email"
-              />
-            </motion.div>
-
-            {/* Password Input */}
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.4, duration: 0.5 }}
-            >
-              <div className="flex items-center justify-between mb-2">
-                <label className="block text-sm font-medium text-gray-700">
-                  Password
-                </label>
-                <button
-                  type="button"
-                  className="text-sm text-gray-500 hover:text-gray-700 transition-colors hover:underline"
-                  onClick={() => navigate('/forgot-password')}
-                >
-                  Forgot password?
-                </button>
+        <Card className="w-full max-w-sm rounded-base border-2 border-border shadow-shadow bg-main">
+          <CardHeader>
+            <CardTitle className="text-2xl font-heading font-bold text-main-foreground">Welcome Back</CardTitle>
+            <CardDescription className="text-main-foreground/70 font-base">
+              Enter your email below to login to your account
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleLogin}>
+              <div className="flex flex-col gap-6">
+                <div className="grid gap-2">
+                  <label htmlFor="email" className="text-sm font-base font-medium text-main-foreground/80">
+                    Email
+                  </label>
+                  <Input
+                    id="email"
+                    name="email"
+                    type="email"
+                    placeholder="m@example.com"
+                    value={form.email}
+                    onChange={handleChange}
+                    required
+                    className="rounded-base border-2 border-border bg-main text-main-foreground placeholder:text-main-foreground/60 font-base focus:ring-0 focus:border-border shadow-none"
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <div className="flex items-center">
+                    <label htmlFor="password" className="text-sm font-base font-medium text-main-foreground/80">
+                      Password
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => navigate('/forgot-password')}
+                      className="ml-auto inline-block text-sm underline-offset-4 hover:underline text-main-foreground/70 font-base"
+                    >
+                      Forgot your password?
+                    </button>
+                  </div>
+                  <Input
+                    id="password"
+                    name="password"
+                    type="password"
+                    value={form.password}
+                    onChange={handleChange}
+                    required
+                    className="rounded-base border-2 border-border bg-main text-main-foreground placeholder:text-main-foreground/60 font-base focus:ring-0 focus:border-border shadow-none"
+                  />
+                </div>
+                
+                {/* Error Message */}
+                {error && (
+                  <div className="text-red-500 text-sm text-center bg-red-500/10 border-2 border-red-500/20 rounded-base p-3 font-base">
+                    {error}
+                  </div>
+                )}
               </div>
-              <input
-                type="password"
-                name="password"
-                value={form.password}
-                onChange={handleChange}
-                required
-                className="w-full px-4 py-3 rounded-xl outline-none transition-all duration-300 placeholder-gray-400 text-gray-800 focus:ring-2 focus:ring-gray-300 focus:border-gray-400"
-                style={{
-                  backgroundColor: 'rgba(255, 255, 255, 0.8)',
-                  backdropFilter: 'blur(20px)',
-                  border: '1px solid rgba(0, 0, 0, 0.1)'
-                }}
-                placeholder="Enter your password"
-              />
-            </motion.div>
-
-            {/* Error Message */}
-            {error && (
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="text-red-400 text-sm text-center bg-red-500/10 border border-red-500/20 rounded-lg p-3"
-              >
-                {error}
-              </motion.div>
-            )}
-
-            {/* Login Button */}
-            <motion.button
+            </form>
+          </CardContent>
+          <CardFooter className="flex-col gap-2">
+            <Button
               type="submit"
+              onClick={handleLogin}
               disabled={loading}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5, duration: 0.5 }}
-              whileHover={{ scale: 1.02, y: -2 }}
-              whileTap={{ scale: 0.98 }}
-              className="w-full py-3 px-6 rounded-xl font-medium transition-all duration-300 text-white relative overflow-hidden"
-              style={{
-                background: loading 
-                  ? 'rgba(0, 0, 0, 0.3)' 
-                  : 'linear-gradient(135deg, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.9) 50%, rgba(0, 0, 0, 0.7) 100%)',
-                backdropFilter: 'blur(10px)',
-                border: '1px solid rgba(0, 0, 0, 0.2)',
-                boxShadow: '0 8px 32px rgba(0, 0, 0, 0.15)'
-              }}
+              className="w-full rounded-base border-2 border-border bg-accent text-accent-foreground font-heading font-bold shadow-shadow hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-x-0 disabled:hover:translate-y-0 disabled:hover:shadow-shadow relative overflow-hidden"
             >
               {loading && (
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                  <div className="w-5 h-5 border-2 border-accent-foreground/30 border-t-accent-foreground rounded-full animate-spin"></div>
                 </div>
               )}
               <span className={loading ? 'opacity-0' : 'opacity-100'}>
-                {loading ? 'Signing in...' : 'Sign In'}
+                {loading ? 'Signing in...' : 'Login'}
               </span>
-            </motion.button>
-
-            {/* Register Link */}
-            <motion.div 
-              className="text-center"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.6, duration: 0.5 }}
-            >
-              <span className="text-gray-600 text-sm">
-                Don't have an account?{' '}
+            </Button>
+            <div className="mt-4 text-center text-sm">
+              <span className="text-main-foreground/70 font-base">
+                Don&apos;t have an account?{" "}
                 <button
                   type="button"
                   onClick={() => navigate('/register')}
-                  className="text-gray-800 hover:text-gray-600 font-medium transition-colors hover:underline"
+                  className="underline underline-offset-4 text-main-foreground hover:text-main-foreground/80 font-base transition-colors"
                 >
                   Sign up
                 </button>
               </span>
-            </motion.div>
-          </form>
-        </div>
+            </div>
+          </CardFooter>
+        </Card>
       </motion.div>
     </div>
   );

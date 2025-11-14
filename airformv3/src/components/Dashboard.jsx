@@ -2,13 +2,30 @@ import * as React from "react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, XAxis } from "recharts";
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
-import { Plus, BarChart3, Users, FileText, Settings, Copy, ExternalLink, Eye, Menu, X, Brain, Trash2, Edit3 } from "lucide-react";
+import { Plus, BarChart3, Users, FileText, Settings, Copy, ExternalLink, Eye, Menu, X, Brain, Trash2, Edit3, TrendingUp } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import {
+  SidebarInset,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
+import { AppSidebar } from "./AppSidebar";
 import { getUserData, logout } from "../utils/auth";
 import { getDashboardAnalytics, getUserForms, getUserSubmissions } from "../utils/formApi";
 import Navigation from "./Navigation";
@@ -16,18 +33,19 @@ import SubmissionDetailsModal from "./SubmissionDetailsModal";
 import { useRealTimeUpdates } from "../hooks/useRealTimeUpdates";
 import AIAnalyticsModalSimple from "./AIAnalyticsModalSimple";
 import axios from "axios";
+import { toast } from "sonner";
 
 // Utility function for better timestamp formatting
 const formatTimestamp = (dateString) => {
   if (!dateString) return 'Unknown';
-  
+
   try {
     const date = new Date(dateString);
     if (isNaN(date.getTime())) return 'Unknown';
-    
+
     const now = new Date();
     const diffInHours = (now - date) / (1000 * 60 * 60);
-    
+
     if (diffInHours < 1) {
       const diffInMinutes = Math.floor((now - date) / (1000 * 60));
       return diffInMinutes <= 1 ? 'Just now' : `${diffInMinutes} minutes ago`;
@@ -48,11 +66,11 @@ const formatTimestamp = (dateString) => {
 const chartConfig = {
   responses: {
     label: "Responses",
-    color: "#3b82f6",
+    color: "var(--chart-1)",
   },
   views: {
     label: "Views",
-    color: "#10b981",
+    color: "var(--chart-2)",
   },
 };
 
@@ -77,12 +95,12 @@ export function Dashboard() {
   // Handle real-time updates
   const handleRealTimeUpdate = async (update) => {
     console.log('🔄 Processing real-time update:', update);
-    
+
     if (update.type === 'connected') {
       setRealTimeConnected(true);
       return;
     }
-    
+
     if (update.type === 'new_submission') {
       // Show a brief notification
       const notification = document.createElement('div');
@@ -97,7 +115,7 @@ export function Dashboard() {
         </div>
       `;
       document.body.appendChild(notification);
-      
+
       // Remove notification after 4 seconds
       setTimeout(() => {
         notification.style.opacity = '0';
@@ -107,7 +125,7 @@ export function Dashboard() {
           }
         }, 300);
       }, 4000);
-      
+
       // Trigger data refresh
       setLastUpdate(Date.now());
     }
@@ -126,7 +144,7 @@ export function Dashboard() {
 
         // Try to get fresh user data from server, but don't logout on failure
         try {
-          const response = await axios.get('http://localhost:3001/profile');
+          const response = await axios.get('http://localhost:5000/profile');
           if (response.data.response) {
             setUser(response.data.user);
           }
@@ -178,7 +196,13 @@ export function Dashboard() {
     const formUrl = `${window.location.origin}/f/${linkId}`;
     try {
       await navigator.clipboard.writeText(formUrl);
-      alert('Form link copied to clipboard!');
+      toast("Form link copied to clipboard!", {
+        description: "Share this link to collect responses",
+        action: {
+          label: "Open",
+          onClick: () => window.open(formUrl, '_blank'),
+        },
+      });
     } catch (err) {
       const textArea = document.createElement('textarea');
       textArea.value = formUrl;
@@ -186,7 +210,13 @@ export function Dashboard() {
       textArea.select();
       document.execCommand('copy');
       document.body.removeChild(textArea);
-      alert('Form link copied to clipboard!');
+      toast("Form link copied to clipboard!", {
+        description: "Share this link to collect responses",
+        action: {
+          label: "Open",
+          onClick: () => window.open(formUrl, '_blank'),
+        },
+      });
     }
   };
 
@@ -197,7 +227,7 @@ export function Dashboard() {
 
     setDeletingFormId(formId);
     try {
-      const response = await axios.delete(`http://localhost:3001/api/forms/${formId}`, {
+      const response = await axios.delete(`http://localhost:5000/api/forms/${formId}`, {
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('authToken')}`
         }
@@ -226,84 +256,113 @@ export function Dashboard() {
   const renderOverview = () => (
     <>
       <div className="mb-8">
-        <h2 className="text-lg font-medium text-gray-900 mb-4">📈 Overview</h2>
+        <h2 className="text-lg font-medium text-gray-900 mb-4">Overview</h2>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[
-            { title: "Total Forms", value: analytics?.totalForms || 0, icon: "📝", color: "bg-blue-50 border-blue-200" },
-            { title: "Responses", value: analytics?.totalSubmissions || 0, icon: "👥", color: "bg-green-50 border-green-200" },
-            { title: "Views", value: analytics?.totalViews || 0, icon: "👁️", color: "bg-purple-50 border-purple-200" },
-            { title: "Conversion", value: `${Math.round(analytics?.averageCompletionRate || 0)}%`, icon: "📊", color: "bg-orange-50 border-orange-200" },
+            { title: "Total Forms", value: analytics?.totalForms || 0, icon: "Forms" },
+            { title: "Responses", value: analytics?.totalSubmissions || 0, icon: "Responses" },
+            { title: "Views", value: analytics?.totalViews || 0, icon: "Views" },
+            { title: "Conversion", value: `${Math.round(analytics?.averageCompletionRate || 0)}%`, icon: "Rate" },
           ].map((stat, index) => (
             <motion.div
               key={index}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: index * 0.1 }}
-              className={`p-4 rounded-lg border ${stat.color}`}
             >
-              <div className="flex items-center gap-2 mb-2">
-                <span className="text-lg">{stat.icon}</span>
-                <span className="text-sm font-medium text-gray-700">{stat.title}</span>
-              </div>
-              <div className="text-2xl font-bold text-gray-900">{stat.value}</div>
+              <Card className="hover:translate-x-boxShadowX hover:translate-y-boxShadowY bg-yellow-400 hover:shadow-none transition-all duration-200">
+                <CardContent className="p-4 text-center">
+                  <div className="text-3xl font-heading text-main-foreground mb-2">{stat.value}</div>
+                  <div className="text-sm font-base text-main-foreground/80">{stat.title}</div>
+                </CardContent>
+              </Card>
             </motion.div>
           ))}
         </div>
       </div>
 
       <div className="mb-8">
-        <h2 className="text-lg font-medium text-gray-900 mb-4">📊 Analytics</h2>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            className="bg-white border border-gray-200 rounded-lg p-4"
-          >
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h3 className="font-medium text-gray-900">Form Responses</h3>
-                <p className="text-sm text-gray-500">Last 14 days</p>
+        <h2 className="text-lg font-medium text-gray-900 mb-4">Analytics</h2>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.3 }}
+        >
+          <Card className="hover:translate-x-boxShadowX hover:translate-y-boxShadowY bg-white hover:shadow-none transition-all duration-200">
+            <CardHeader>
+              <CardTitle>Form Analytics - Stacked</CardTitle>
+              <CardDescription>
+                Showing responses and views for the last 14 days
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ChartContainer config={chartConfig} className="h-[200px] w-full">
+                <AreaChart
+                  accessibilityLayer
+                  data={analytics?.submissionsOverTime?.length > 0 ? analytics.submissionsOverTime : [
+                    { _id: "Nov 01", responses: 2, views: 8 },
+                    { _id: "Nov 02", responses: 1, views: 6 },
+                    { _id: "Nov 03", responses: 3, views: 12 },
+                    { _id: "Nov 04", responses: 0, views: 4 },
+                    { _id: "Nov 05", responses: 2, views: 9 },
+                    { _id: "Nov 06", responses: 1, views: 7 },
+                    { _id: "Nov 07", responses: 4, views: 15 }
+                  ]}
+                  margin={{
+                    left: 12,
+                    right: 12,
+                  }}
+                >
+                  <CartesianGrid vertical={false} />
+                  <XAxis
+                    dataKey="_id"
+                    tickLine={false}
+                    axisLine={false}
+                    tickMargin={8}
+                    tickFormatter={(value) => value?.slice(0, 3) || value}
+                  />
+                  <ChartTooltip
+                    cursor={false}
+                    content={<ChartTooltipContent indicator="dot" />}
+                  />
+                  <Area
+                    dataKey="views"
+                    type="natural"
+                    fill="var(--chart-2)"
+                    stroke="var(--chart-2)"
+                    activeDot={{
+                      fill: "var(--chart-active-dot)",
+                    }}
+                    stackId="a"
+                  />
+                  <Area
+                    dataKey="responses"
+                    type="natural"
+                    fill="var(--chart-1)"
+                    stroke="var(--chart-1)"
+                    activeDot={{
+                      fill: "var(--chart-active-dot)",
+                    }}
+                    stackId="a"
+                  />
+                </AreaChart>
+              </ChartContainer>
+            </CardContent>
+            <CardFooter>
+              <div className="flex w-full items-start gap-2 text-sm">
+                <div className="grid gap-2">
+                  <div className="flex items-center gap-2 leading-none font-medium">
+                    Total: {(analytics?.totalSubmissions || 0) + (analytics?.totalViews || 0)} interactions
+                    <TrendingUp className="h-4 w-4" />
+                  </div>
+                  <div className="flex items-center gap-2 leading-none text-main-foreground/70">
+                    {analytics?.totalSubmissions || 0} responses • {analytics?.totalViews || 0} views
+                  </div>
+                </div>
               </div>
-              <div className="text-2xl font-bold text-blue-600">
-                {analytics?.totalSubmissions || 0}
-              </div>
-            </div>
-            <ChartContainer config={chartConfig} className="h-[200px] w-full">
-              <BarChart data={analytics?.submissionsOverTime || []} margin={{ left: 12, right: 12 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" vertical={false} />
-                <XAxis dataKey="_id" tick={{ fontSize: 11, fill: '#6b7280' }} axisLine={false} tickLine={false} />
-                <ChartTooltip content={<ChartTooltipContent className="bg-white border border-gray-200 shadow-lg rounded-lg" />} />
-                <Bar dataKey="responses" fill={chartConfig.responses.color} radius={[2, 2, 0, 0]} />
-              </BarChart>
-            </ChartContainer>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5, delay: 0.4 }}
-            className="bg-white border border-gray-200 rounded-lg p-4"
-          >
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h3 className="font-medium text-gray-900">Form Views</h3>
-                <p className="text-sm text-gray-500">Last 14 days</p>
-              </div>
-              <div className="text-2xl font-bold text-green-600">
-                {analytics?.totalViews || 0}
-              </div>
-            </div>
-            <ChartContainer config={chartConfig} className="h-[200px] w-full">
-              <BarChart data={analytics?.submissionsOverTime || []} margin={{ left: 12, right: 12 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" vertical={false} />
-                <XAxis dataKey="_id" tick={{ fontSize: 11, fill: '#6b7280' }} axisLine={false} tickLine={false} />
-                <ChartTooltip content={<ChartTooltipContent className="bg-white border border-gray-200 shadow-lg rounded-lg" />} />
-                <Bar dataKey="views" fill={chartConfig.views.color} radius={[2, 2, 0, 0]} />
-              </BarChart>
-            </ChartContainer>
-          </motion.div>
-        </div>
+            </CardFooter>
+          </Card>
+        </motion.div>
       </div>
 
       {/* Quick Form Access */}
@@ -314,7 +373,7 @@ export function Dashboard() {
         className="mb-8"
       >
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-medium text-gray-900">📝 My Forms</h2>
+          <h2 className="text-lg font-medium text-gray-900">My Forms</h2>
           <button
             onClick={() => setActiveView('forms')}
             className="text-sm text-blue-600 hover:text-blue-700 font-medium transition-colors"
@@ -322,103 +381,127 @@ export function Dashboard() {
             View All
           </button>
         </div>
-        
-        <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-          {forms.length > 0 ? (
-            <div className="divide-y divide-gray-200">
-              {forms.slice(0, 3).map((form) => (
-                <div key={form._id} className="p-6 hover:bg-gray-50 transition-colors">
-                  <div className="space-y-4">
-                    {/* Form Title and Stats */}
-                    <div className="flex items-center justify-between">
-                      <div className="flex-1">
-                        <h3 className="text-lg font-semibold text-gray-900 mb-2">{form.title}</h3>
-                        <div className="flex items-center gap-4 text-sm text-gray-500">
-                          <span>👁️ {form.analytics?.views || 0} views</span>
-                          <span>📝 {form.analytics?.submissions || 0} responses</span>
-                          <span>📅 {new Date(form.createdAt).toLocaleDateString()}</span>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => navigate(`/form/${form._id}/responses`)}
-                          className="px-3 py-1.5 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700 transition-colors flex items-center gap-2"
-                        >
-                          <BarChart3 className="w-3 h-3" />
-                          Responses
-                        </button>
-                      </div>
-                    </div>
 
-                    {/* Form Link Section */}
-                    <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-                      <div className="flex items-center justify-between">
-                        <div className="flex-1 min-w-0">
-                          <h4 className="text-sm font-medium text-gray-700 mb-1">Form Link</h4>
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm text-gray-600 font-mono bg-white px-2 py-1 rounded border truncate">
-                              {window.location.origin}/f/{form.customUrl || form.shareableLink}
-                            </span>
+        <div className="space-y-4">
+          {forms.length > 0 ? (
+            <>
+              {forms.slice(0, 3).map((form) => (
+                <Card key={form._id} className="hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none transition-all duration-200">
+                  <CardContent className="p-6">
+                    <div className="space-y-4">
+                      {/* Form Header */}
+                      <div className="space-y-4">
+                        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+                          <div className="flex-1">
+                            <h3 className="text-xl font-heading text-main-foreground mb-2">{form.title}</h3>
+                            <div className="flex flex-wrap items-center gap-4 text-sm text-main-foreground/60">
+                              <span className="flex items-center gap-1">
+                                <span className="font-medium">{form.analytics?.views || 0}</span>
+                                <span>views</span>
+                              </span>
+                              <span className="flex items-center gap-1">
+                                <span className="font-medium">{form.analytics?.submissions || 0}</span>
+                                <span>responses</span>
+                              </span>
+                              <span className="flex items-center gap-1">
+                                <span>{new Date(form.createdAt).toLocaleDateString()}</span>
+                              </span>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2 flex-shrink-0">
+                            <Button
+                              onClick={() => navigate(`/form/${form._id}/responses`)}
+                              size="sm"
+                              variant="default"
+                            >
+                              <BarChart3 className="w-3 h-3" />
+                              Responses
+                            </Button>
                           </div>
                         </div>
-                        <div className="ml-3 flex gap-2">
-                          <button
-                            onClick={() => handleEditForm(form._id)}
-                            className="flex items-center gap-2 px-3 py-2 bg-gray-600 text-white text-sm rounded-md hover:bg-gray-700 transition-colors"
-                            title="Edit this form"
-                          >
-                            <Edit3 className="w-4 h-4" />
-                            Edit
-                          </button>
-                          <button
-                            onClick={() => {
-                              setSelectedFormForAnalytics(form);
-                              setAiAnalyticsOpen(true);
-                            }}
-                            className="flex items-center gap-2 px-3 py-2 bg-gradient-to-r from-purple-600 to-blue-600 text-white text-sm rounded-md hover:from-purple-700 hover:to-blue-700 transition-all duration-300 shadow-md hover:shadow-lg relative"
-                            title="Get AI-powered insights about your form performance and response analysis"
-                          >
-                            <Brain className="w-4 h-4" />
-                            AI Analytics
-                            {form.analytics?.submissions > 0 && (
-                              <span className="absolute -top-1 -right-1 w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
-                            )}
-                          </button>
-                          <button
-                            onClick={() => copyFormLink(form.customUrl || form.shareableLink)}
-                            className="flex items-center gap-2 px-3 py-2 bg-black text-white text-sm rounded-md hover:bg-gray-800 transition-colors"
-                          >
-                            <Copy className="w-4 h-4" />
-                            Copy link
-                          </button>
-                          <button
-                            onClick={() => handleDeleteForm(form._id, form.title)}
-                            disabled={deletingFormId === form._id}
-                            className="flex items-center gap-2 px-3 py-2 bg-red-600 text-white text-sm rounded-md hover:bg-red-700 transition-colors disabled:opacity-50"
-                            title="Delete this form"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                            {deletingFormId === form._id ? 'Deleting...' : 'Delete'}
-                          </button>
-                        </div>
                       </div>
+
+                      {/* Form Link Section */}
+                      <Card className="bg-secondary-background">
+                        <CardContent className="p-4">
+                          <div className="space-y-4">
+                            <div>
+                              <h4 className="text-sm font-base text-main-foreground mb-3">Form Link</h4>
+                              <div className="flex items-center gap-2 mb-4">
+                                <span className="text-sm text-main-foreground/80 font-mono bg-main border-2 border-border px-3 py-2 rounded-base truncate flex-1 min-w-0">
+                                  {window.location.origin}/f/{form.customUrl || form.shareableLink}
+                                </span>
+                              </div>
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                              <Button
+                                onClick={() => handleEditForm(form._id)}
+                                size="sm"
+                                variant="neutral"
+                                title="Edit this form"
+                              >
+                                <Edit3 className="w-4 h-4" />
+                                Edit
+                              </Button>
+                              <Button
+                                onClick={() => {
+                                  setSelectedFormForAnalytics(form);
+                                  setAiAnalyticsOpen(true);
+                                }}
+                                size="sm"
+                                variant="default"
+                                className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 relative"
+                                title="Get AI-powered insights about your form performance and response analysis"
+                              >
+                                <Brain className="w-4 h-4" />
+                                AI Analytics
+                                {form.analytics?.submissions > 0 && (
+                                  <span className="absolute -top-1 -right-1 w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                                )}
+                              </Button>
+                              <Button
+                                onClick={() => copyFormLink(form.customUrl || form.shareableLink)}
+                                size="sm"
+                                variant="default"
+                                className="bg-black hover:bg-gray-800 text-white"
+                              >
+                                <Copy className="w-4 h-4" />
+                                Copy link
+                              </Button>
+                              <Button
+                                onClick={() => handleDeleteForm(form._id, form.title)}
+                                disabled={deletingFormId === form._id}
+                                size="sm"
+                                variant="default"
+                                className="bg-red-600 hover:bg-red-700 disabled:opacity-50"
+                                title="Delete this form"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                                {deletingFormId === form._id ? 'Deleting...' : 'Delete'}
+                              </Button>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
                     </div>
-                  </div>
-                </div>
+                  </CardContent>
+                </Card>
               ))}
-            </div>
+            </>
           ) : (
-            <div className="p-8 text-center">
-              <div className="text-4xl mb-4">📝</div>
-              <h3 className="text-lg font-medium text-gray-900 mb-2">No forms yet</h3>
-              <p className="text-gray-500 mb-4">Create your first form to start collecting responses</p>
-              <button
-                onClick={handleStartBuilding}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-              >
-                Create Your First Form
-              </button>
-            </div>
+            <Card className="hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none transition-all duration-200">
+              <CardContent className="p-8 text-center">
+                <div className="text-4xl mb-4">�</div>
+                <h3 className="text-lg font-heading text-main-foreground mb-2">No forms yet</h3>
+                <p className="text-main-foreground/70 mb-4">Create your first form to start collecting responses</p>
+                <Button
+                  onClick={handleStartBuilding}
+                  variant="default"
+                >
+                  Create Your First Form
+                </Button>
+              </CardContent>
+            </Card>
           )}
         </div>
       </motion.div>
@@ -430,71 +513,73 @@ export function Dashboard() {
         className="mb-8"
       >
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-medium text-gray-900">📝 Recent Submissions</h2>
-          <button
+          <h2 className="text-lg font-heading text-gray-900">Recent Submissions</h2>
+          <Button
             onClick={() => setActiveView('responses')}
-            className="text-sm text-blue-600 hover:text-blue-700 font-medium transition-colors"
+            variant="neutral"
+            size="sm"
           >
             View All
-          </button>
+          </Button>
         </div>
-        
-        <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="text-left py-3 px-4 text-xs font-medium text-gray-500 uppercase tracking-wider">Form</th>
-                  <th className="text-left py-3 px-4 text-xs font-medium text-gray-500 uppercase tracking-wider">Submitted By</th>
-                  <th className="text-left py-3 px-4 text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                  <th className="text-left py-3 px-4 text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                  <th className="text-left py-3 px-4 text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
+
+        <Card className="hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none transition-all duration-200">
+          <CardContent className="p-0">
+            <Table>
+              <TableCaption className="text-main-foreground/70">
+                A list of your recent form submissions.
+              </TableCaption>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Form</TableHead>
+                  <TableHead>Submitted By</TableHead>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {(analytics?.recentSubmissions || []).slice(0, 5).map((response) => (
-                  <tr key={response.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="py-3 px-4">
+                  <TableRow key={response.id}>
+                    <TableCell className="font-base">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm">📄</span>
-                        <span className="text-sm font-medium text-gray-900">{response.formName}</span>
+                        <span className="text-sm">Doc</span>
+                        <span className="font-medium">{response.formName}</span>
                       </div>
-                    </td>
-                    <td className="py-3 px-4">
-                      <span className="text-sm text-gray-600">
-                        {response.submittedBy || response.submitterInfo?.name || response.submitterInfo?.email || 'Anonymous User'}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4">
-                      <span className="text-sm text-gray-500">{formatTimestamp(response.submittedAt)}</span>
-                    </td>
-                    <td className="py-3 px-4">
-                      <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                        response.status === 'new' ? 'bg-blue-100 text-blue-800' :
-                        response.status === 'reviewed' ? 'bg-yellow-100 text-yellow-800' :
-                        'bg-green-100 text-green-800'
-                      }`}>
+                    </TableCell>
+                    <TableCell>
+                      {response.submittedBy || response.submitterInfo?.name || response.submitterInfo?.email || 'Anonymous User'}
+                    </TableCell>
+                    <TableCell>
+                      {formatTimestamp(response.submittedAt)}
+                    </TableCell>
+                    <TableCell>
+                      <span className={`inline-flex items-center px-2 py-1 rounded-base text-xs font-base border-2 border-border ${response.status === 'new' ? 'bg-chart-1 text-main-foreground' :
+                        response.status === 'reviewed' ? 'bg-chart-3 text-main-foreground' :
+                          'bg-chart-4 text-main-foreground'
+                        }`}>
                         {response.status}
                       </span>
-                    </td>
-                    <td className="py-3 px-4">
-                      <button
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button
                         onClick={() => {
                           setSelectedSubmissionId(response.id);
                           setIsModalOpen(true);
                         }}
-                        className="flex items-center gap-1 px-2 py-1 bg-blue-100 hover:bg-blue-200 text-blue-700 text-xs rounded-md transition-colors"
+                        size="sm"
+                        variant="default"
                       >
                         <Eye className="w-3 h-3" />
                         View
-                      </button>
-                    </td>
-                  </tr>
+                      </Button>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
       </motion.div>
     </>
   );
@@ -503,120 +588,146 @@ export function Dashboard() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold text-gray-900">My Forms</h2>
-        <button
+        <Button
           onClick={handleStartBuilding}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+          variant="default"
+          size="sm"
         >
           Create New Form
-        </button>
+        </Button>
       </div>
-      
+
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         {forms.length > 0 ? (
-          <div className="divide-y divide-gray-200">
+          <div className="space-y-4">
             {forms.map((form) => (
-              <div key={form._id} className="p-6 hover:bg-gray-50 transition-colors">
-                <div className="space-y-4">
-                  {/* Form Header */}
-                  <div className="flex items-center justify-between">
-                    <div className="flex-1">
-                      <h3 className="text-lg font-semibold text-gray-900 mb-1">{form.title}</h3>
-                      {form.description && (
-                        <p className="text-sm text-gray-500 mb-2">{form.description}</p>
-                      )}
-                      <div className="flex items-center gap-4 text-sm text-gray-500">
-                        <span>👁️ {form.analytics?.views || 0} views</span>
-                        <span>📝 {form.analytics?.submissions || 0} responses</span>
-                        <span>📅 {new Date(form.createdAt).toLocaleDateString()}</span>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => navigate(`/form/${form._id}/responses`)}
-                        className="px-3 py-1.5 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700 transition-colors flex items-center gap-2"
-                      >
-                        <BarChart3 className="w-3 h-3" />
-                        Responses
-                      </button>
-                      <button
-                        onClick={() => navigate(`/form/${form.customUrl || form.shareableLink}`)}
-                        className="px-3 py-1.5 border border-gray-300 text-gray-700 text-sm rounded-md hover:bg-gray-50 transition-colors flex items-center gap-2"
-                      >
-                        <ExternalLink className="w-3 h-3" />
-                        Preview
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Form Link Section */}
-                  <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-                    <div className="flex items-center justify-between">
-                      <div className="flex-1 min-w-0">
-                        <h4 className="text-sm font-medium text-gray-700 mb-2">{form.title}</h4>
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm text-gray-600 font-mono bg-white px-3 py-2 rounded border truncate">
-                            {window.location.origin}/f/{form.customUrl || form.shareableLink}
-                          </span>
+              <Card key={form._id} className="hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none transition-all duration-200">
+                <CardContent className="p-6">
+                  <div className="space-y-4">
+                    {/* Form Header */}
+                    <div className="space-y-4">
+                      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+                        <div className="flex-1">
+                          <h3 className="text-xl font-heading text-main-foreground mb-2">{form.title}</h3>
+                          {form.description && (
+                            <p className="text-sm text-main-foreground/70 mb-3">{form.description}</p>
+                          )}
+                          <div className="flex flex-wrap items-center gap-4 text-sm text-main-foreground/60">
+                            <span className="flex items-center gap-1">
+                              <span className="font-medium">{form.analytics?.views || 0}</span>
+                              <span>views</span>
+                            </span>
+                            <span className="flex items-center gap-1">
+                              <span className="font-medium">{form.analytics?.submissions || 0}</span>
+                              <span>responses</span>
+                            </span>
+                            <span className="flex items-center gap-1">
+                              <span>{new Date(form.createdAt).toLocaleDateString()}</span>
+                            </span>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2 flex-shrink-0">
+                          <Button
+                            onClick={() => navigate(`/form/${form._id}/responses`)}
+                            size="sm"
+                            variant="default"
+                          >
+                            <BarChart3 className="w-3 h-3" />
+                            Responses
+                          </Button>
+                          <Button
+                            onClick={() => navigate(`/form/${form.customUrl || form.shareableLink}`)}
+                            size="sm"
+                            variant="neutral"
+                          >
+                            <ExternalLink className="w-3 h-3" />
+                            Preview
+                          </Button>
                         </div>
                       </div>
-                      <div className="ml-3 flex gap-2">
-                        <button
-                          onClick={() => handleEditForm(form._id)}
-                          className="flex items-center gap-2 px-3 py-2 bg-gray-600 text-white text-sm rounded-md hover:bg-gray-700 transition-colors"
-                          title="Edit this form"
-                        >
-                          <Edit3 className="w-4 h-4" />
-                          Edit
-                        </button>
-                        <button
-                          onClick={() => {
-                            setSelectedFormForAnalytics(form);
-                            setAiAnalyticsOpen(true);
-                          }}
-                          className="flex items-center gap-2 px-3 py-2 bg-gradient-to-r from-purple-600 to-blue-600 text-white text-sm rounded-md hover:from-purple-700 hover:to-blue-700 transition-all duration-300 shadow-md hover:shadow-lg relative"
-                          title="Get AI-powered insights about your form performance and response analysis"
-                        >
-                          <Brain className="w-4 h-4" />
-                          AI Analytics
-                          {form.analytics?.submissions > 0 && (
-                            <span className="absolute -top-1 -right-1 w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
-                          )}
-                        </button>
-                        <button
-                          onClick={() => copyFormLink(form.customUrl || form.shareableLink)}
-                          className="flex items-center gap-2 px-4 py-2 bg-black text-white text-sm rounded-md hover:bg-gray-800 transition-colors"
-                        >
-                          <Copy className="w-4 h-4" />
-                          Copy link
-                        </button>
-                        <button
-                          onClick={() => handleDeleteForm(form._id, form.title)}
-                          disabled={deletingFormId === form._id}
-                          className="flex items-center gap-2 px-3 py-2 bg-red-600 text-white text-sm rounded-md hover:bg-red-700 transition-colors disabled:opacity-50"
-                          title="Delete this form"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                          {deletingFormId === form._id ? 'Deleting...' : 'Delete'}
-                        </button>
-                      </div>
                     </div>
+
+                    {/* Form Link Section */}
+                    <Card className="bg-secondary-background">
+                      <CardContent className="p-4">
+                        <div className="space-y-4">
+                          <div>
+                            <h4 className="text-sm font-base text-main-foreground mb-3">Form Link</h4>
+                            <div className="flex items-center gap-2 mb-4">
+                              <span className="text-sm text-main-foreground/80 font-mono bg-main border-2 border-border px-3 py-2 rounded-base truncate flex-1 min-w-0">
+                                {window.location.origin}/f/{form.customUrl || form.shareableLink}
+                              </span>
+                            </div>
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            <Button
+                              onClick={() => handleEditForm(form._id)}
+                              size="sm"
+                              variant="neutral"
+                              title="Edit this form"
+                            >
+                              <Edit3 className="w-4 h-4" />
+                              Edit
+                            </Button>
+                            <Button
+                              onClick={() => {
+                                setSelectedFormForAnalytics(form);
+                                setAiAnalyticsOpen(true);
+                              }}
+                              size="sm"
+                              variant="default"
+                              className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 relative"
+                              title="Get AI-powered insights about your form performance and response analysis"
+                            >
+                              <Brain className="w-4 h-4" />
+                              AI Analytics
+                              {form.analytics?.submissions > 0 && (
+                                <span className="absolute -top-1 -right-1 w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                              )}
+                            </Button>
+                            <Button
+                              onClick={() => copyFormLink(form.customUrl || form.shareableLink)}
+                              size="sm"
+                              variant="default"
+                              className="bg-black hover:bg-gray-800 text-white"
+                            >
+                              <Copy className="w-4 h-4" />
+                              Copy link
+                            </Button>
+                            <Button
+                              onClick={() => handleDeleteForm(form._id, form.title)}
+                              disabled={deletingFormId === form._id}
+                              size="sm"
+                              variant="default"
+                              className="bg-red-600 hover:bg-red-700 disabled:opacity-50"
+                              title="Delete this form"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                              {deletingFormId === form._id ? 'Deleting...' : 'Delete'}
+                            </Button>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
                   </div>
-                </div>
-              </div>
+                </CardContent>
+              </Card>
             ))}
           </div>
         ) : (
-          <div className="p-8 text-center">
-            <div className="text-4xl mb-4">📝</div>
-            <h3 className="text-lg font-medium text-gray-900 mb-2">No forms yet</h3>
-            <p className="text-gray-500 mb-4">Create your first form to start collecting responses</p>
-            <button
-              onClick={handleStartBuilding}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-            >
-              Create Your First Form
-            </button>
-          </div>
+          <Card className="hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none transition-all duration-200">
+            <CardContent className="p-8 text-center">
+              <div className="text-4xl mb-4">Forms</div>
+              <h3 className="text-lg font-heading text-main-foreground mb-2">No forms yet</h3>
+              <p className="text-main-foreground/70 mb-4">Create your first form to start collecting responses</p>
+              <Button
+                onClick={handleStartBuilding}
+                variant="default"
+              >
+                Create Your First Form
+              </Button>
+            </CardContent>
+          </Card>
         )}
       </div>
     </div>
@@ -625,66 +736,57 @@ export function Dashboard() {
   const renderResponses = () => (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold text-gray-900">All Responses</h2>
-        <div className="text-sm text-gray-500">{submissions.length} total responses</div>
+        <h2 className="text-xl font-heading text-main-foreground">All Responses</h2>
+        <div className="text-sm text-main-foreground/70">{submissions.length} total responses</div>
       </div>
-      
-      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden shadow-sm">
-        {submissions.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gradient-to-r from-gray-50 to-gray-100">
-                <tr>
-                  <th className="text-left py-4 px-4 text-xs font-semibold text-gray-600 uppercase tracking-wider border-r border-gray-200">
-                    #
-                  </th>
-                  <th className="text-left py-4 px-4 text-xs font-semibold text-gray-600 uppercase tracking-wider border-r border-gray-200">
-                    Form Name
-                  </th>
-                  <th className="text-left py-4 px-4 text-xs font-semibold text-gray-600 uppercase tracking-wider border-r border-gray-200">
-                    Submitter
-                  </th>
-                  <th className="text-left py-4 px-4 text-xs font-semibold text-gray-600 uppercase tracking-wider border-r border-gray-200">
-                    Date & Time
-                  </th>
-                  <th className="text-left py-4 px-4 text-xs font-semibold text-gray-600 uppercase tracking-wider border-r border-gray-200">
-                    Status
-                  </th>
-                  <th className="text-left py-4 px-4 text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+
+      <Card className="hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none transition-all duration-200">
+        <CardContent className="p-0">
+          {submissions.length > 0 ? (
+            <Table>
+              <TableCaption className="text-main-foreground/70">
+                A list of all form submissions across your forms.
+              </TableCaption>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-16">#</TableHead>
+                  <TableHead>Form Name</TableHead>
+                  <TableHead>Submitter</TableHead>
+                  <TableHead>Date & Time</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {submissions.map((submission, index) => (
-                  <tr key={submission.id} className="hover:bg-blue-50 transition-colors group">
-                    <td className="py-4 px-4 border-r border-gray-100">
-                      <div className="flex items-center justify-center w-8 h-8 bg-blue-100 text-blue-700 rounded-full text-sm font-medium">
+                  <TableRow key={submission.id}>
+                    <TableCell>
+                      <div className="flex items-center justify-center w-8 h-8 bg-main text-main-foreground rounded-base border-2 border-border text-sm font-heading">
                         {index + 1}
                       </div>
-                    </td>
-                    <td className="py-4 px-4 border-r border-gray-100">
+                    </TableCell>
+                    <TableCell className="font-base">
                       <div className="flex items-center gap-2">
-                        <span className="text-lg">📄</span>
-                        <span className="text-sm font-medium text-gray-900">{submission.formName}</span>
+                        <span className="text-lg">Doc</span>
+                        <span className="font-medium">{submission.formName}</span>
                       </div>
-                    </td>
-                    <td className="py-4 px-4 border-r border-gray-100">
+                    </TableCell>
+                    <TableCell>
                       <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 bg-gray-200 rounded-full flex items-center justify-center">
-                          <span className="text-xs text-gray-600">👤</span>
+                        <div className="w-6 h-6 bg-main text-main-foreground rounded-base border-2 border-border flex items-center justify-center">
+                          <span className="text-xs">👤</span>
                         </div>
-                        <span className="text-sm text-gray-700">
+                        <span className="text-sm">
                           {submission.submittedBy || submission.submitterInfo?.name || submission.submitterInfo?.email || 'Anonymous User'}
                         </span>
                       </div>
-                    </td>
-                    <td className="py-4 px-4 border-r border-gray-100">
+                    </TableCell>
+                    <TableCell>
                       <div>
-                        <div className="text-sm font-medium text-gray-900">
+                        <div className="text-sm font-medium text-main-foreground">
                           {formatTimestamp(submission.submittedAt)}
                         </div>
-                        <div className="text-xs text-gray-500">
+                        <div className="text-xs text-main-foreground/60">
                           {submission.submittedAt ? (
                             <>
                               {new Date(submission.submittedAt).toLocaleDateString()} • {new Date(submission.submittedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
@@ -694,47 +796,48 @@ export function Dashboard() {
                           )}
                         </div>
                       </div>
-                    </td>
-                    <td className="py-4 px-4 border-r border-gray-100">
-                      <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${
-                        submission.status === 'new' ? 'bg-blue-100 text-blue-800 border border-blue-200' :
-                        submission.status === 'reviewed' ? 'bg-yellow-100 text-yellow-800 border border-yellow-200' :
-                        'bg-green-100 text-green-800 border border-green-200'
-                      }`}>
+                    </TableCell>
+                    <TableCell>
+                      <span className={`inline-flex items-center px-2 py-1 rounded-base text-xs font-base border-2 border-border ${submission.status === 'new' ? 'bg-chart-1 text-main-foreground' :
+                        submission.status === 'reviewed' ? 'bg-chart-3 text-main-foreground' :
+                          'bg-chart-4 text-main-foreground'
+                        }`}>
                         {submission.status}
                       </span>
-                    </td>
-                    <td className="py-4 px-4">
-                      <button
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button
                         onClick={() => {
                           setSelectedSubmissionId(submission.id);
                           setIsModalOpen(true);
                         }}
-                        className="flex items-center gap-2 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs rounded-md transition-colors shadow-sm"
+                        size="sm"
+                        variant="default"
                       >
                         <Eye className="w-3 h-3" />
                         View Details
-                      </button>
-                    </td>
-                  </tr>
+                      </Button>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="p-12 text-center">
-            <div className="text-6xl mb-4">📝</div>
-            <h3 className="text-lg font-medium text-gray-900 mb-2">No responses yet</h3>
-            <p className="text-gray-500 mb-6">Responses will appear here when people fill out your forms</p>
-            <button
-              onClick={() => setActiveView('forms')}
-              className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
-            >
-              View My Forms
-            </button>
-          </div>
-        )}
-      </div>
+              </TableBody>
+            </Table>
+          ) : (
+            <div className="p-12 text-center">
+              <div className="text-6xl mb-4">Forms</div>
+              <h3 className="text-lg font-heading text-main-foreground mb-2">No responses yet</h3>
+              <p className="text-main-foreground/70 mb-6">Responses will appear here when people fill out your forms</p>
+              <Button
+                onClick={() => setActiveView('forms')}
+                variant="default"
+                size="default"
+              >
+                View My Forms
+              </Button>
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 
@@ -791,7 +894,7 @@ export function Dashboard() {
     return (
       <div className="space-y-6">
         <h2 className="text-xl font-semibold text-gray-900">Account Settings</h2>
-        
+
         {/* Profile Settings */}
         <div className="bg-white rounded-lg border border-gray-200 p-6">
           <div className="flex items-center justify-between mb-4">
@@ -803,7 +906,7 @@ export function Dashboard() {
               {isEditing ? 'Cancel' : 'Edit'}
             </button>
           </div>
-          
+
           <div className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
@@ -819,7 +922,7 @@ export function Dashboard() {
                 <p className="text-gray-900">{user?.name}</p>
               )}
             </div>
-            
+
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
               {isEditing ? (
@@ -834,7 +937,7 @@ export function Dashboard() {
                 <p className="text-gray-900">{user?.email}</p>
               )}
             </div>
-            
+
             {isEditing && (
               <button
                 onClick={handleSaveProfile}
@@ -849,7 +952,7 @@ export function Dashboard() {
         {/* Password Change */}
         <div className="bg-white rounded-lg border border-gray-200 p-6">
           <h3 className="text-lg font-medium text-gray-900 mb-4">Change Password</h3>
-          
+
           <div className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Current Password</label>
@@ -861,7 +964,7 @@ export function Dashboard() {
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
-            
+
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">New Password</label>
               <input
@@ -872,7 +975,7 @@ export function Dashboard() {
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
-            
+
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Confirm New Password</label>
               <input
@@ -883,7 +986,7 @@ export function Dashboard() {
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
-            
+
             <button
               onClick={handleChangePassword}
               className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
@@ -936,212 +1039,91 @@ export function Dashboard() {
   }
 
   return (
-    <div className="min-h-screen">
-      <Navigation />
-      
-      <div className="pt-20 min-h-screen bg-gray-50">
-        <div className="flex">
-          {/* Sidebar */}
-          <div className={`${sidebarOpen ? 'w-72' : 'w-16'} bg-white border-r border-gray-200 min-h-screen transition-all duration-300 ease-in-out`}>
-            <div className="p-4">
-              {/* Header with Toggle */}
-              <div className="flex items-center justify-between mb-6">
-                <div className={`flex items-center gap-2 ${sidebarOpen ? '' : 'justify-center'}`}>
-                  <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-                    <span className="text-white text-sm font-bold">AF</span>
-                  </div>
-                  {sidebarOpen && (
-                    <span className="font-semibold text-gray-900">Artistic Forms</span>
-                  )}
-                </div>
-                <button
-                  onClick={() => setSidebarOpen(!sidebarOpen)}
-                  className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors"
-                >
-                  {sidebarOpen ? (
-                    <X className="w-4 h-4 text-gray-500" />
-                  ) : (
-                    <Menu className="w-4 h-4 text-gray-500" />
-                  )}
-                </button>
-              </div>
-
-              {/* Navigation */}
-              <nav className="space-y-2">
-                <div className={`${sidebarOpen ? '' : 'hidden'} text-xs font-medium text-gray-500 uppercase tracking-wider mb-3`}>
-                  Main Menu
-                </div>
-                
-                <button
-                  onClick={() => setActiveView('overview')}
-                  className={`flex items-center gap-3 px-3 py-3 rounded-lg w-full text-left transition-colors text-sm ${
-                    activeView === 'overview' 
-                      ? 'bg-blue-50 text-blue-700 border border-blue-200 shadow-sm' 
-                      : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-                  } ${!sidebarOpen ? 'justify-center' : ''}`}
-                  title={!sidebarOpen ? 'Overview' : ''}
-                >
-                  <BarChart3 className="w-5 h-5" />
-                  {sidebarOpen && <span className="font-medium">Overview</span>}
-                </button>
-                
-                <button
-                  onClick={() => setActiveView('forms')}
-                  className={`flex items-center gap-3 px-3 py-3 rounded-lg w-full text-left transition-colors text-sm ${
-                    activeView === 'forms' 
-                      ? 'bg-blue-50 text-blue-700 border border-blue-200 shadow-sm' 
-                      : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-                  } ${!sidebarOpen ? 'justify-center' : ''}`}
-                  title={!sidebarOpen ? 'My Forms' : ''}
-                >
-                  <FileText className="w-5 h-5" />
-                  {sidebarOpen && <span className="font-medium">My Forms</span>}
-                </button>
-                
-                <button
-                  onClick={() => setActiveView('responses')}
-                  className={`flex items-center gap-3 px-3 py-3 rounded-lg w-full text-left transition-colors text-sm ${
-                    activeView === 'responses' 
-                      ? 'bg-blue-50 text-blue-700 border border-blue-200 shadow-sm' 
-                      : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-                  } ${!sidebarOpen ? 'justify-center' : ''}`}
-                  title={!sidebarOpen ? 'Responses' : ''}
-                >
-                  <Users className="w-5 h-5" />
-                  {sidebarOpen && <span className="font-medium">Responses</span>}
-                </button>
-              </nav>
-
-              {/* Quick Actions */}
-              <div className="mt-8">
-                <div className={`${sidebarOpen ? '' : 'hidden'} text-xs font-medium text-gray-500 uppercase tracking-wider mb-3`}>
-                  Quick Actions
-                </div>
-                <nav className="space-y-2">
-                  <button
-                    onClick={handleStartBuilding}
-                    className={`flex items-center gap-3 px-3 py-3 rounded-lg w-full text-left transition-colors text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-50 ${!sidebarOpen ? 'justify-center' : ''}`}
-                    title={!sidebarOpen ? 'Create Form' : ''}
-                  >
-                    <Plus className="w-5 h-5" />
-                    {sidebarOpen && <span className="font-medium">Create Form</span>}
-                  </button>
-                </nav>
-              </div>
-
-              {/* Account */}
-              <div className="mt-8">
-                <div className={`${sidebarOpen ? '' : 'hidden'} text-xs font-medium text-gray-500 uppercase tracking-wider mb-3`}>
-                  Account
-                </div>
-                <nav className="space-y-2">
-                  <button
-                    onClick={() => setActiveView('settings')}
-                    className={`flex items-center gap-3 px-3 py-3 rounded-lg w-full text-left transition-colors text-sm ${
-                      activeView === 'settings' 
-                        ? 'bg-blue-50 text-blue-700 border border-blue-200 shadow-sm' 
-                        : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-                    } ${!sidebarOpen ? 'justify-center' : ''}`}
-                    title={!sidebarOpen ? 'Settings' : ''}
-                  >
-                    <Settings className="w-5 h-5" />
-                    {sidebarOpen && <span className="font-medium">Settings</span>}
-                  </button>
-                </nav>
-              </div>
-
-              {/* User Info at Bottom */}
-              {sidebarOpen && user && (
-                <div className="mt-8 pt-4 border-t border-gray-200">
-                  <div className="flex items-center gap-3 px-3 py-2">
-                    <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
-                      <span className="text-sm font-medium text-gray-600">
-                        {user.name?.charAt(0).toUpperCase()}
-                      </span>
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-gray-900 truncate">
-                        {user.name}
-                      </p>
-                      <p className="text-xs text-gray-500 truncate">
-                        {user.email}
-                      </p>
-                    </div>
-                  </div>
+    <div className="min-h-screen bg-secondary-background">
+      <SidebarProvider>
+        <AppSidebar
+          activeView={activeView}
+          setActiveView={setActiveView}
+          handleStartBuilding={handleStartBuilding}
+          user={user}
+        />
+        <SidebarInset className="bg-secondary-background">
+          <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12 bg-secondary-background border-b-2 border-border">
+            <div className="flex items-center gap-2 px-4">
+              <SidebarTrigger className="-ml-1" />
+              <Breadcrumb>
+                <BreadcrumbList>
+                  <BreadcrumbItem className="hidden md:block">
+                    <BreadcrumbLink href="#">Form Builder</BreadcrumbLink>
+                  </BreadcrumbItem>
+                  <BreadcrumbSeparator className="hidden md:block" />
+                  <BreadcrumbItem>
+                    <BreadcrumbPage>
+                      {activeView === 'overview' && 'Dashboard'}
+                      {activeView === 'forms' && 'My Forms'}
+                      {activeView === 'responses' && 'Responses'}
+                      {activeView === 'settings' && 'Settings'}
+                    </BreadcrumbPage>
+                  </BreadcrumbItem>
+                </BreadcrumbList>
+              </Breadcrumb>
+            </div>
+            <div className="ml-auto px-4 flex items-center gap-2">
+              <Button
+                onClick={() => navigate('/home')}
+                variant="neutral"
+                size="sm"
+              >
+                Back to Builder
+              </Button>
+              {realTimeConnected && (
+                <div className="flex items-center gap-1 px-2 py-1 bg-green-100 text-green-700 text-xs rounded-base border-2 border-border">
+                  <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                  <span>Live</span>
                 </div>
               )}
+              {activeView === 'overview' && (
+                <Button
+                  onClick={handleStartBuilding}
+                  variant="default"
+                  size="sm"
+                >
+                  <Plus className="w-4 h-4" />
+                  Create Form
+                </Button>
+              )}
             </div>
-          </div>
+          </header>
 
-          {/* Main Content */}
-          <div className="flex-1 min-w-0">
-            {/* Top Bar */}
-            <div className="bg-white border-b border-gray-200 px-6 py-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="flex items-center gap-3">
-                    <h1 className="text-2xl font-semibold text-gray-900">
-                      {activeView === 'overview' && '📈 Dashboard Overview'}
-                      {activeView === 'forms' && '📝 My Forms'}
-                      {activeView === 'responses' && '📊 All Responses'}
-                      {activeView === 'settings' && '⚙️ Account Settings'}
-                    </h1>
-                    {realTimeConnected && (
-                      <div className="flex items-center gap-1 px-2 py-1 bg-green-100 text-green-700 text-xs rounded-full">
-                        <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                        <span>Live</span>
-                      </div>
-                    )}
-                  </div>
-                  <p className="text-sm text-gray-500 mt-1">
-                    {activeView === 'overview' && 'Monitor your form performance and recent activity'}
-                    {activeView === 'forms' && 'Manage and organize your forms'}
-                    {activeView === 'responses' && 'View and analyze form submissions'}
-                    {activeView === 'settings' && 'Manage your account preferences'}
-                  </p>
-                </div>
-                
-                {activeView === 'overview' && (
-                  <button
-                    onClick={handleStartBuilding}
-                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium flex items-center gap-2"
-                  >
-                    <Plus className="w-4 h-4" />
-                    Create Form
-                  </button>
-                )}
-              </div>
-            </div>
-
-            <main className="p-6">
+          <div className="flex flex-1 flex-col p-4 bg-secondary-background min-h-[calc(100vh-4rem)]">
+            <div className="flex-1 rounded-base bg-main border-2 border-border p-6 min-h-full">
               {activeView === 'overview' && renderOverview()}
               {activeView === 'forms' && renderForms()}
               {activeView === 'responses' && renderResponses()}
               {activeView === 'settings' && renderSettings()}
-            </main>
+            </div>
           </div>
-        </div>
-      </div>
+        </SidebarInset>
 
-      {/* Submission Details Modal */}
-      <SubmissionDetailsModal
-        submissionId={selectedSubmissionId}
-        isOpen={isModalOpen}
-        onClose={() => {
-          setIsModalOpen(false);
-          setSelectedSubmissionId(null);
-        }}
-      />
+        {/* Submission Details Modal */}
+        <SubmissionDetailsModal
+          submissionId={selectedSubmissionId}
+          isOpen={isModalOpen}
+          onClose={() => {
+            setIsModalOpen(false);
+            setSelectedSubmissionId(null);
+          }}
+        />
 
-      {/* AI Analytics Modal */}
-      <AIAnalyticsModalSimple
-        isOpen={aiAnalyticsOpen}
-        onClose={() => {
-          setAiAnalyticsOpen(false);
-          setSelectedFormForAnalytics(null);
-        }}
-        form={selectedFormForAnalytics}
-      />
+        {/* AI Analytics Modal */}
+        <AIAnalyticsModalSimple
+          isOpen={aiAnalyticsOpen}
+          onClose={() => {
+            setAiAnalyticsOpen(false);
+            setSelectedFormForAnalytics(null);
+          }}
+        />
+      </SidebarProvider>
     </div>
   );
 }

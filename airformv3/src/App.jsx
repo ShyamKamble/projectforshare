@@ -2,8 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { BrowserRouter as Router, Routes, Route, Navigate, Link, useParams } from 'react-router-dom'
 import FormBuilder from './components/FormBuilder'
 import FormPreview from './components/FormPreview'
-import { LoginForm } from './components/auth/LoginForm'
-import { RegisterForm } from './components/auth/RegisterForm'
+import { AuthForm } from './components/auth/AuthForm'
 import { Dashboard } from './components/Dashboard'
 import ProtectedRoute from './components/ProtectedRoute'
 import FormView from './components/FormView'
@@ -11,11 +10,14 @@ import FormResponsesView from './components/FormResponsesView'
 import DetailedAnalyticsPage from './components/DetailedAnalyticsPage'
 import { setupAxiosInterceptors } from './utils/auth'
 
-import { PlaceholdersAndVanishInput } from './components/ui/placeholders-and-vanish-input'
+import { Input } from '@/components/ui/input'
 import { generateFormFromPrompt } from './utils/geminiApi'
 import { sampleImages } from './data/sampleImages'
 import { sampleVideos } from './data/sampleVideos'
 import Navigation from './components/Navigation'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { Toaster } from "@/components/ui/sonner"
 
 // Form Builder Wrapper Component
 function FormBuilderApp({ editMode = false }) {
@@ -45,12 +47,12 @@ function FormBuilderApp({ editMode = false }) {
 
   const loadFormData = async () => {
     try {
-      const response = await fetch(`http://localhost:3001/api/forms/${formId}`, {
+      const response = await fetch(`http://localhost:5000/api/forms/${formId}`, {
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('authToken')}`
         }
       });
-      
+
       if (response.ok) {
         const data = await response.json();
         if (data.response) {
@@ -177,7 +179,7 @@ function FormBuilderApp({ editMode = false }) {
   return (
     <div className="min-h-screen">
       {/* Navigation */}
-      <Navigation 
+      <Navigation
         mode={mode}
         handleModeSwitch={handleModeSwitch}
         handleGetStarted={handleGetStarted}
@@ -186,42 +188,73 @@ function FormBuilderApp({ editMode = false }) {
       {/* Main Content */}
       <div className="pt-20">
         {!showBuilder ? (
-          // Show search input initially
-          <div className="flex items-center justify-center min-h-[80vh]">
-            <div className="w-full max-w-2xl mx-auto px-4">
-              <div className="text-center mb-8">
-                <h1 className="text-4xl md:text-6xl font-bold text-white mb-4">
-                  What would you like to create?
-                </h1>
-                <p className="text-xl text-white/80 mb-8">
-                  Describe your form and we'll help you build it
-                </p>
-              </div>
+          // Show search input initially - GLASSMORPHISM VERSION
+          <div className="relative flex items-center justify-center min-h-[80vh] p-6">
+            {/* Background Video Section */}
+            <div className="absolute inset-0 w-full h-full overflow-hidden">
+              {/* Video Background */}
+              <video
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="absolute inset-0 w-full h-full object-cover z-0"
+              >
+                <source src="\src" type="video/mp4" />
+              </video>
+              
+              {/* Dark Overlay */}
+              <div className="absolute inset-0 bg-black/40 z-10"></div>
+            </div>
+            
+            <div className="relative w-full max-w-2xl mx-auto z-20">
+              <div className="rounded-3xl bg-white/10 backdrop-blur-xl border border-white/20 shadow-2xl p-8">
+                <div className="text-center mb-8">
+                  <h1 className="text-4xl md:text-6xl font-bold text-white mb-4">
+                    What would you like to create?
+                  </h1>
+                  <p className="text-xl text-white/80 mb-8">
+                    Describe your form and we'll help you build it
+                  </p>
+                </div>
 
-              <PlaceholdersAndVanishInput
-                placeholders={[
-                  "Create a contact form for my website",
-                  "Build a survey for customer feedback",
-                  "Make a registration form for events",
-                  "Design a job application form",
-                  "Create a newsletter signup form",
-                  "Build a product feedback form"
-                ]}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onSubmit={handleSearchSubmit}
-              />
+                <form onSubmit={handleSearchSubmit} className="space-y-6">
+                  <div className="relative">
+                    <input
+                      type="text"
+                      placeholder="Describe your form (e.g., Create a contact form for my website)"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="w-full h-14 px-4 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 text-white placeholder:text-white/60 text-lg focus:outline-none focus:ring-2 focus:ring-white/30 transition-all duration-200"
+                    />
+                  </div>
 
-              <div className="text-center mt-6">
-                <p className="text-white/60 text-sm mb-4">Or</p>
-                <button
-                  onClick={() => setShowBuilder(true)}
-                  className="px-6 py-3 bg-white/10 hover:bg-white/20 border border-white/20 text-white rounded-xl font-medium transition-all duration-300 backdrop-blur-sm"
-                >
-                  Create Yourself
-                </button>
+                  <button
+                    type="submit"
+                    className="w-full h-14 rounded-2xl bg-white text-gray-900 font-bold text-lg shadow-lg hover:shadow-xl hover:scale-[1.02] transition-all duration-200"
+                  >
+                    Generate Form with AI
+                  </button>
+                </form>
+
+                <div className="text-center mt-8">
+                  <div className="flex items-center justify-center mb-4">
+                    <div className="h-px bg-white/20 flex-1"></div>
+                    <span className="px-4 text-white/60 text-sm">OR</span>
+                    <div className="h-px bg-white/20 flex-1"></div>
+                  </div>
+                  <button
+                    onClick={() => setShowBuilder(true)}
+                    className="px-8 py-3 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 text-white font-bold hover:bg-white/20 transition-all duration-200"
+                  >
+                    Create Manually
+                  </button>
+                </div>
               </div>
             </div>
           </div>
+
+
         ) : (
           // Show full builder interface after search
           <FormBuilder
@@ -247,10 +280,11 @@ function App() {
 
   return (
     <Router>
+      <Toaster />
       <Routes>
         {/* Public Routes */}
-        <Route path="/login" element={<LoginForm />} />
-        <Route path="/register" element={<RegisterForm />} />
+        <Route path="/login" element={<AuthForm />} />
+        <Route path="/register" element={<AuthForm />} />
         <Route path="/home" element={<FormBuilderApp />} />
         <Route path="/form/:shareableLink" element={<FormView />} />
         <Route path="/f/:shareableLink" element={<FormView />} />

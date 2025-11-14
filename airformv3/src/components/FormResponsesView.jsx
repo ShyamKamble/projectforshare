@@ -4,6 +4,21 @@ import { motion } from 'framer-motion';
 import { ArrowLeft, Download, Filter, Search, Calendar, User, Mail } from 'lucide-react';
 import { getFormById, getFormSubmissions } from '../utils/formApi';
 import Navigation from './Navigation';
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+
 
 const FormResponsesView = () => {
   const { formId } = useParams();
@@ -137,264 +152,273 @@ const FormResponsesView = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-8 h-8 border-4 border-blue-500/20 border-t-blue-500 rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading form responses...</p>
-        </div>
+      <div className="min-h-screen bg-secondary-background flex items-center justify-center">
+        <Card className="hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none transition-all duration-200">
+          <CardContent className="p-8 text-center">
+            <div className="w-8 h-8 border-4 border-main-foreground/20 border-t-main-foreground rounded-full animate-spin mx-auto mb-4"></div>
+            <p className="text-main-foreground font-base">Loading form responses...</p>
+          </CardContent>
+        </Card>
       </div>
     );
   }
 
   if (!form) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">Form not found</h2>
-          <button
-            onClick={() => navigate('/dashboard')}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-          >
-            Back to Dashboard
-          </button>
-        </div>
+      <div className="min-h-screen bg-secondary-background flex items-center justify-center">
+        <Card className="hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none transition-all duration-200">
+          <CardContent className="p-8 text-center">
+            <h2 className="text-xl font-heading text-main-foreground mb-4">Form not found</h2>
+            <Button
+              onClick={() => navigate('/dashboard')}
+              variant="default"
+            >
+              Back to Dashboard
+            </Button>
+          </CardContent>
+        </Card>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-secondary-background">
       {/* Navigation */}
       <Navigation />
       
-      <div className="pt-20 min-h-screen bg-gray-50">
-        {/* Header */}
-        <div className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between py-4">
-            <div className="flex items-center gap-4">
-              <button
-                onClick={() => navigate('/dashboard')}
-                className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                Back to Dashboard
-              </button>
-              <div>
-                <h1 className="text-2xl font-semibold text-gray-900">{form.title}</h1>
-                <p className="text-sm text-gray-500">
-                  {filteredSubmissions.length} responses • Created {new Date(form.createdAt).toLocaleDateString()}
-                </p>
+      <div className="pt-20 min-h-screen">
+        {/* Header with Filters */}
+        <div className="bg-main border-b-2 border-border">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            {/* Top Row - Title and Actions */}
+            <div className="flex items-center justify-between py-6">
+              <div className="flex items-center gap-4">
+                <Button
+                  onClick={() => navigate('/dashboard')}
+                  variant="neutral"
+                  size="sm"
+                  className="flex items-center gap-2"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  Back to Dashboard
+                </Button>
+                <div>
+                  <h1 className="text-2xl font-heading text-main-foreground">{form.title}</h1>
+                  <p className="text-sm text-main-foreground/70 font-base">
+                    {filteredSubmissions.length} responses • Created {new Date(form.createdAt).toLocaleDateString()}
+                  </p>
+                </div>
+              </div>
+              
+              <div className="flex items-center gap-3">
+                <Button
+                  onClick={exportToCSV}
+                  disabled={!filteredSubmissions.length}
+                  variant="default"
+                  className="bg-green-600 hover:bg-green-700 border-green-700"
+                >
+                  <Download className="w-4 h-4" />
+                  Export CSV
+                </Button>
               </div>
             </div>
-            
-            <div className="flex items-center gap-3">
-              <button
-                onClick={exportToCSV}
-                disabled={!filteredSubmissions.length}
-                className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <Download className="w-4 h-4" />
-                Export CSV
-              </button>
+
+            {/* Bottom Row - Filters */}
+            <div className="pb-6">
+              <div className="flex flex-wrap items-center gap-4">
+                {/* Search */}
+                <div className="relative flex-1 min-w-64">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-main-foreground/60 w-4 h-4" />
+                  <Input
+                    type="text"
+                    placeholder="Search responses..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-10 bg-secondary-background border-border"
+                  />
+                </div>
+
+                {/* Status Filter */}
+                <select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  className="w-40 h-10 px-3 py-2 bg-secondary-background text-main-foreground border-2 border-border rounded-base font-base focus:outline-none focus:ring-0 focus:border-border shadow-shadow hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none transition-all duration-200"
+                >
+                  <option value="all">All Status</option>
+                  <option value="new">New</option>
+                  <option value="reviewed">Reviewed</option>
+                  <option value="processed">Processed</option>
+                </select>
+
+                {/* Date Filter */}
+                <select
+                  value={dateFilter}
+                  onChange={(e) => setDateFilter(e.target.value)}
+                  className="w-40 h-10 px-3 py-2 bg-secondary-background text-main-foreground border-2 border-border rounded-base font-base focus:outline-none focus:ring-0 focus:border-border shadow-shadow hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none transition-all duration-200"
+                >
+                  <option value="all">All Time</option>
+                  <option value="today">Today</option>
+                  <option value="week">This Week</option>
+                  <option value="month">This Month</option>
+                </select>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Filters */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex flex-wrap items-center gap-4">
-            {/* Search */}
-            <div className="relative flex-1 min-w-64">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-              <input
-                type="text"
-                placeholder="Search responses..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-              />
-            </div>
-
-            {/* Status Filter */}
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+        {/* Responses Table */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
+          {filteredSubmissions.length > 0 ? (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
             >
-              <option value="all">All Status</option>
-              <option value="new">New</option>
-              <option value="reviewed">Reviewed</option>
-              <option value="processed">Processed</option>
-            </select>
-
-            {/* Date Filter */}
-            <select
-              value={dateFilter}
-              onChange={(e) => setDateFilter(e.target.value)}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              <Card className="hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none transition-all duration-200">
+                <CardContent className="p-0">
+                  <div className="overflow-x-auto">
+                    <Table>
+                      <TableCaption className="text-main-foreground/70 font-base">
+                        A list of form responses ({filteredSubmissions.length} total)
+                      </TableCaption>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead className="w-16 font-heading">#</TableHead>
+                          <TableHead className="font-heading">Submitter</TableHead>
+                          <TableHead className="font-heading">Date & Time</TableHead>
+                          <TableHead className="font-heading">Status</TableHead>
+                          <TableHead className="font-heading">Time Spent</TableHead>
+                          {form.questions.map((question, qIndex) => (
+                            <TableHead key={question.id} className="min-w-48 font-heading">
+                              <div className="flex items-center gap-2">
+                                <span className="bg-accent text-accent-foreground text-xs px-2 py-1 rounded-base border-2 border-border font-heading">
+                                  Q{qIndex + 1}
+                                </span>
+                                <span className="truncate" title={question.question}>
+                                  {question.question.length > 25 
+                                    ? question.question.substring(0, 25) + '...' 
+                                    : question.question
+                                  }
+                                </span>
+                              </div>
+                            </TableHead>
+                          ))}
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {filteredSubmissions.map((submission, index) => (
+                          <TableRow key={submission._id}>
+                            <TableCell>
+                              <div className="flex items-center justify-center w-8 h-8 bg-main text-main-foreground rounded-base border-2 border-border text-sm font-heading">
+                                {index + 1}
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex items-center gap-3">
+                                <div className="w-8 h-8 bg-main rounded-base border-2 border-border flex items-center justify-center">
+                                  <User className="w-4 h-4 text-main-foreground" />
+                                </div>
+                                <div>
+                                  <div className="text-sm font-base text-main-foreground">
+                                    {submission.submitterInfo?.email || submission.submittedBy || 'Anonymous User'}
+                                  </div>
+                                  <div className="text-xs text-main-foreground/60 font-base">
+                                    {submission.metadata?.deviceType || 'Unknown'} • {submission.metadata?.browser || 'Unknown'}
+                                  </div>
+                                </div>
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <div>
+                                <div className="text-sm font-base text-main-foreground">
+                                  {new Date(submission.submittedAt).toLocaleDateString()}
+                                </div>
+                                <div className="text-xs text-main-foreground/60 font-base">
+                                  {new Date(submission.submittedAt).toLocaleTimeString()}
+                                </div>
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <span className={`inline-flex items-center px-2 py-1 rounded-base text-xs font-base border-2 border-border ${
+                                submission.status === 'new' ? 'bg-chart-1 text-main-foreground' :
+                                submission.status === 'reviewed' ? 'bg-chart-3 text-main-foreground' :
+                                'bg-chart-4 text-main-foreground'
+                              }`}>
+                                {submission.status}
+                              </span>
+                            </TableCell>
+                            <TableCell className="font-base">
+                              <span className="bg-secondary-background px-2 py-1 rounded-base text-xs border-2 border-border">
+                                {submission.metadata?.timeSpent ? `${submission.metadata.timeSpent}s` : 'N/A'}
+                              </span>
+                            </TableCell>
+                            {form.questions.map((question) => (
+                              <TableCell key={question.id} className="max-w-xs">
+                                <div className="truncate bg-secondary-background px-2 py-1 rounded-base text-xs border-2 border-border font-base" title={getResponseValue(submission, question.id)}>
+                                  {getResponseValue(submission, question.id)}
+                                </div>
+                              </TableCell>
+                            ))}
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                      <TableFooter>
+                        <TableRow>
+                          <TableCell colSpan={5 + form.questions.length} className="font-heading">
+                            Total Responses: {filteredSubmissions.length}
+                          </TableCell>
+                        </TableRow>
+                      </TableFooter>
+                    </Table>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          ) : (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
             >
-              <option value="all">All Time</option>
-              <option value="today">Today</option>
-              <option value="week">This Week</option>
-              <option value="month">This Month</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      {/* Responses Table */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        {filteredSubmissions.length > 0 ? (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-white rounded-lg border border-gray-200 overflow-hidden"
-          >
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gradient-to-r from-gray-50 to-gray-100">
-                  <tr>
-                    {/* Fixed columns */}
-                    <th className="sticky left-0 bg-gradient-to-r from-gray-50 to-gray-100 px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider border-r border-gray-200">
-                      #
-                    </th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider border-r border-gray-200">
-                      Submitter
-                    </th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider border-r border-gray-200">
-                      Date & Time
-                    </th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider border-r border-gray-200">
-                      Status
-                    </th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider border-r border-gray-200">
-                      Time Spent
-                    </th>
-                    
-                    {/* Dynamic question columns */}
-                    {form.questions.map((question, qIndex) => (
-                      <th
-                        key={question.id}
-                        className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider min-w-48 border-r border-gray-200"
+              <Card className="hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none transition-all duration-200">
+                <CardContent className="p-12 text-center">
+                  <div className="text-6xl mb-4">📝</div>
+                  <h3 className="text-lg font-heading text-main-foreground mb-2">No responses found</h3>
+                  <p className="text-main-foreground/70 font-base mb-6">
+                    {submissions.length === 0 
+                      ? "This form hasn't received any responses yet." 
+                      : "No responses match your current filters."
+                    }
+                  </p>
+                  {submissions.length === 0 && (
+                    <div className="flex items-center justify-center gap-4">
+                      <Button
+                        onClick={() => {
+                          const formUrl = `${window.location.origin}/form/${form.shareableLink}`;
+                          navigator.clipboard.writeText(formUrl);
+                          toast("Form link copied to clipboard!", {
+                            description: "Share this link to collect responses",
+                            action: {
+                              label: "Open",
+                              onClick: () => window.open(formUrl, '_blank'),
+                            },
+                          });
+                        }}
+                        variant="default"
                       >
-                        <div className="flex items-center gap-2">
-                          <span className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded font-medium">
-                            Q{qIndex + 1}
-                          </span>
-                          <span className="truncate" title={question.question}>
-                            {question.question.length > 25 
-                              ? question.question.substring(0, 25) + '...' 
-                              : question.question
-                            }
-                          </span>
-                        </div>
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
-                  {filteredSubmissions.map((submission, index) => (
-                    <tr key={submission._id} className="hover:bg-blue-50 transition-colors group">
-                      {/* Fixed columns */}
-                      <td className="sticky left-0 bg-white px-6 py-4 whitespace-nowrap border-r border-gray-100 group-hover:bg-blue-50">
-                        <div className="flex items-center justify-center w-8 h-8 bg-blue-100 text-blue-700 rounded-full text-sm font-medium">
-                          {index + 1}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap border-r border-gray-100">
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
-                            <User className="w-4 h-4 text-blue-600" />
-                          </div>
-                          <div>
-                            <div className="text-sm font-medium text-gray-900">
-                              {submission.submitterInfo?.email || submission.submittedBy || 'Anonymous User'}
-                            </div>
-                            <div className="text-xs text-gray-500">
-                              {submission.metadata?.deviceType || 'Unknown'} • {submission.metadata?.browser || 'Unknown'}
-                            </div>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap border-r border-gray-100">
-                        <div>
-                          <div className="text-sm font-medium text-gray-900">
-                            {new Date(submission.submittedAt).toLocaleDateString()}
-                          </div>
-                          <div className="text-xs text-gray-500">
-                            {new Date(submission.submittedAt).toLocaleTimeString()}
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap border-r border-gray-100">
-                        <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${
-                          submission.status === 'new' ? 'bg-blue-100 text-blue-800 border border-blue-200' :
-                          submission.status === 'reviewed' ? 'bg-yellow-100 text-yellow-800 border border-yellow-200' :
-                          'bg-green-100 text-green-800 border border-green-200'
-                        }`}>
-                          {submission.status}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 border-r border-gray-100">
-                        <span className="bg-gray-100 px-2 py-1 rounded text-xs">
-                          {submission.metadata?.timeSpent ? `${submission.metadata.timeSpent}s` : 'N/A'}
-                        </span>
-                      </td>
-                      
-                      {/* Dynamic response columns */}
-                      {form.questions.map((question) => (
-                        <td key={question.id} className="px-6 py-4 text-sm text-gray-900 max-w-xs border-r border-gray-100">
-                          <div className="truncate bg-gray-50 px-2 py-1 rounded text-xs" title={getResponseValue(submission, question.id)}>
-                            {getResponseValue(submission, question.id)}
-                          </div>
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </motion.div>
-        ) : (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="bg-white rounded-lg border border-gray-200 p-12 text-center"
-          >
-            <div className="text-4xl mb-4">📝</div>
-            <h3 className="text-lg font-medium text-gray-900 mb-2">No responses found</h3>
-            <p className="text-gray-500 mb-6">
-              {submissions.length === 0 
-                ? "This form hasn't received any responses yet." 
-                : "No responses match your current filters."
-              }
-            </p>
-            {submissions.length === 0 && (
-              <div className="flex items-center justify-center gap-4">
-                <button
-                  onClick={() => {
-                    const formUrl = `${window.location.origin}/form/${form.shareableLink}`;
-                    navigator.clipboard.writeText(formUrl);
-                    alert('Form link copied to clipboard!');
-                  }}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-                >
-                  Copy Form Link
-                </button>
-                <button
-                  onClick={() => window.open(`/form/${form.shareableLink}`, '_blank')}
-                  className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
-                >
-                  Preview Form
-                </button>
-              </div>
-            )}
-          </motion.div>
-        )}
-      </div>
+                        Copy Form Link
+                      </Button>
+                      <Button
+                        onClick={() => window.open(`/form/${form.shareableLink}`, '_blank')}
+                        variant="neutral"
+                      >
+                        Preview Form
+                      </Button>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </motion.div>
+          )}
+        </div>
       </div>
     </div>
   );

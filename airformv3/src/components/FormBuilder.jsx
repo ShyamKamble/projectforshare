@@ -2,6 +2,9 @@ import React, { useState } from 'react'
 import { motion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
 import { Card, CardContent } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import ImageCard from "@/components/ui/image-card"
 import {
   Carousel,
   CarouselContent,
@@ -9,6 +12,37 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel"
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible"
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@/components/ui/hover-card"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 import {
   DndContext,
   closestCenter,
@@ -47,133 +81,118 @@ const SortableQuestionItem = ({ question, index, updateQuestion, removeQuestion 
   };
 
   return (
-    <div
+    <Card
       ref={setNodeRef}
-      className="rounded-xl p-4 backdrop-blur-lg border border-white/20 shadow-2xl mb-4"
-      style={{
-        background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%)',
-        backdropFilter: 'blur(20px)',
-        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1)',
-        ...style
-      }}
+      className="rounded-base border-2 border-border shadow-shadow bg-main mb-4"
+      style={style}
     >
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-3">
-          <div
-            {...attributes}
-            {...listeners}
-            className="cursor-grab active:cursor-grabbing p-1 hover:bg-white/10 rounded"
-          >
-            <svg className="w-4 h-4 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 8h16M4 16h16" />
-            </svg>
-          </div>
-          <span className="text-sm font-medium text-white/80">Question {index + 1}</span>
-        </div>
-        <button
-          onClick={() => removeQuestion(question.id)}
-          className="text-red-400 hover:text-red-300 transition-colors p-1"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <div className="space-y-3">
-        <input
-          type="text"
-          value={question.question}
-          onChange={(e) => updateQuestion(question.id, 'question', e.target.value)}
-          placeholder="Enter your question..."
-          className="w-full px-3 py-2 rounded-lg focus:ring-2 focus:ring-white/30 focus:border-white/40 outline-none transition-all duration-300 placeholder-white/60 text-white"
-          style={{
-            backgroundColor: 'rgba(255, 255, 255, 0.15)',
-            backdropFilter: 'blur(20px)',
-            border: '1px solid rgba(255, 255, 255, 0.2)'
-          }}
-        />
-
-        <div className="grid grid-cols-2 gap-3">
-          <select
-            value={question.type}
-            onChange={(e) => updateQuestion(question.id, 'type', e.target.value)}
-            className="px-3 py-2 rounded-lg focus:ring-2 focus:ring-white/30 focus:border-white/40 outline-none transition-all duration-300 text-white"
-            style={{
-              backgroundColor: 'rgba(255, 255, 255, 0.15)',
-              backdropFilter: 'blur(20px)',
-              border: '1px solid rgba(255, 255, 255, 0.2)'
-            }}
-          >
-            <option value="text">Text Input</option>
-            <option value="textarea">Textarea</option>
-            <option value="select">Dropdown</option>
-            <option value="radio">Radio Buttons</option>
-            <option value="email">Email</option>
-            <option value="number">Number</option>
-          </select>
-
-          <input
-            type="text"
-            value={question.placeholder}
-            onChange={(e) => updateQuestion(question.id, 'placeholder', e.target.value)}
-            placeholder="Placeholder text..."
-            className="px-3 py-2 rounded-lg focus:ring-2 focus:ring-white/30 focus:border-white/40 outline-none transition-all duration-300 placeholder-white/60 text-white"
-            style={{
-              backgroundColor: 'rgba(255, 255, 255, 0.15)',
-              backdropFilter: 'blur(20px)',
-              border: '1px solid rgba(255, 255, 255, 0.2)'
-            }}
-          />
-        </div>
-
-        {(question.type === 'select' || question.type === 'radio') && (
-          <div>
-            <label className="block text-sm font-medium text-white/80 mb-2">Options</label>
-            <div className="space-y-2">
-              {(question.options || []).map((option, optionIndex) => (
-                <div key={optionIndex} className="flex gap-2">
-                  <input
-                    type="text"
-                    value={option}
-                    onChange={(e) => {
-                      const newOptions = [...(question.options || [])]
-                      newOptions[optionIndex] = e.target.value
-                      updateQuestion(question.id, 'options', newOptions)
-                    }}
-                    placeholder={`Option ${optionIndex + 1}`}
-                    className="flex-1 px-3 py-2 rounded-lg focus:ring-2 focus:ring-white/30 focus:border-white/40 outline-none transition-all duration-300 placeholder-white/60 text-white"
-                    style={{
-                      backgroundColor: 'rgba(255, 255, 255, 0.15)',
-                      backdropFilter: 'blur(20px)',
-                      border: '1px solid rgba(255, 255, 255, 0.2)'
-                    }}
-                  />
-                  <button
-                    onClick={() => {
-                      const newOptions = (question.options || []).filter((_, idx) => idx !== optionIndex)
-                      updateQuestion(question.id, 'options', newOptions)
-                    }}
-                    className="px-3 py-2 text-red-400 hover:bg-red-500/20 rounded-lg transition-colors"
-                  >
-                    ×
-                  </button>
-                </div>
-              ))}
-              <button
-                onClick={() => {
-                  const newOptions = [...(question.options || []), '']
-                  updateQuestion(question.id, 'options', newOptions)
-                }}
-                className="text-white/80 hover:text-white text-sm font-medium transition-colors"
-              >
-                + Add Option
-              </button>
+      <CardContent className="p-4">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-3">
+            <div
+              {...attributes}
+              {...listeners}
+              className="cursor-grab active:cursor-grabbing p-2 hover:bg-accent/20 rounded-base border border-border"
+            >
+              <svg className="w-4 h-4 text-main-foreground/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 8h16M4 16h16" />
+              </svg>
             </div>
+            <span className="text-sm font-base font-medium text-main-foreground/80">Question {index + 1}</span>
           </div>
-        )}
-      </div>
-    </div>
+          <Button
+            onClick={() => removeQuestion(question.id)}
+            variant="outline"
+            size="sm"
+            className="p-2 rounded-base border-2 border-border bg-main text-red-500 hover:bg-red-500/10 hover:text-red-600"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </Button>
+        </div>
+
+        <div className="space-y-4">
+          <Input
+            type="text"
+            value={question.question}
+            onChange={(e) => updateQuestion(question.id, 'question', e.target.value)}
+            placeholder="Enter your question..."
+            className="rounded-base border-2 border-border bg-main text-main-foreground placeholder:text-black font-base focus:ring-0 focus:border-border shadow-none"
+          />
+
+          <div className="grid grid-cols-2 gap-3">
+            <select
+              value={question.type}
+              onChange={(e) => updateQuestion(question.id, 'type', e.target.value)}
+              className="px-3 py-2 rounded-base border-2 border-border bg-main text-main-foreground font-base focus:ring-0 focus:border-border outline-none"
+            >
+              <option value="text">Text Input</option>
+              <option value="textarea">Textarea</option>
+              <option value="select">Dropdown</option>
+              <option value="radio">Radio Buttons</option>
+              <option value="email">Email</option>
+              <option value="number">Number</option>
+            </select>
+
+            <Input
+              type="text"
+              value={question.placeholder}
+              onChange={(e) => updateQuestion(question.id, 'placeholder', e.target.value)}
+              placeholder="Placeholder text..."
+              className="rounded-base border-2 border-border bg-main text-main-foreground placeholder:text-black font-base focus:ring-0 focus:border-border shadow-none"
+            />
+          </div>
+
+          {(question.type === 'select' || question.type === 'radio') && (
+            <Card className="rounded-base border-2 border-border shadow-none bg-accent/10">
+              <CardContent className="p-3">
+                <label className="block text-sm font-base font-medium text-main-foreground/80 mb-3">Options</label>
+                <div className="space-y-3">
+                  {(question.options || []).map((option, optionIndex) => (
+                    <div key={optionIndex} className="flex gap-2">
+                      <Input
+                        type="text"
+                        value={option}
+                        onChange={(e) => {
+                          const newOptions = [...(question.options || [])]
+                          newOptions[optionIndex] = e.target.value
+                          updateQuestion(question.id, 'options', newOptions)
+                        }}
+                        placeholder={`Option ${optionIndex + 1}`}
+                        className="flex-1 rounded-base border-2 border-border bg-main text-main-foreground placeholder:text-black font-base focus:ring-0 focus:border-border shadow-none"
+                      />
+                      <Button
+                        onClick={() => {
+                          const newOptions = (question.options || []).filter((_, idx) => idx !== optionIndex)
+                          updateQuestion(question.id, 'options', newOptions)
+                        }}
+                        variant="outline"
+                        size="sm"
+                        className="px-3 rounded-base border-2 border-border bg-main text-red-500 hover:bg-red-500/10 hover:text-red-600"
+                      >
+                        ×
+                      </Button>
+                    </div>
+                  ))}
+                  <Button
+                    onClick={() => {
+                      const newOptions = [...(question.options || []), '']
+                      updateQuestion(question.id, 'options', newOptions)
+                    }}
+                    variant="ghost"
+                    size="sm"
+                    className="text-main-foreground/80 hover:text-main-foreground font-base"
+                  >
+                    + Add Option
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      </CardContent>
+    </Card>
   );
 };
 
@@ -185,11 +204,15 @@ const FormBuilder = ({ formConfig, onFormUpdate, sampleImages, sampleVideos, edi
   const [formTitle, setFormTitle] = useState(formConfig.title || '')
   const [formDescription, setFormDescription] = useState(formConfig.description || '')
   const [saving, setSaving] = useState(false)
-  
+  const [isFormDetailsOpen, setIsFormDetailsOpen] = useState(true)
+  const [isLivePreviewOpen, setIsLivePreviewOpen] = useState(true)
+  const [isQuestionsOpen, setIsQuestionsOpen] = useState(true)
+  const [isAddQuestionOpen, setIsAddQuestionOpen] = useState(false)
+
   // Name/Email collection settings
   const [requireName, setRequireName] = useState(formConfig.requireName !== false) // Default true
   const [requireEmail, setRequireEmail] = useState(formConfig.requireEmail || false)
-  
+
   // Form display settings
   const [showTitle, setShowTitle] = useState(formConfig.showTitle !== false) // Default true
   const [showDescription, setShowDescription] = useState(formConfig.showDescription !== false) // Default true
@@ -214,7 +237,7 @@ const FormBuilder = ({ formConfig, onFormUpdate, sampleImages, sampleVideos, edi
     if (file) {
       const url = URL.createObjectURL(file)
       const isVideo = file.type.startsWith('video/')
-      
+
       if (isVideo) {
         const video = document.createElement('video')
         video.onloadedmetadata = () => {
@@ -259,7 +282,7 @@ const FormBuilder = ({ formConfig, onFormUpdate, sampleImages, sampleVideos, edi
     if (active.id !== over.id) {
       const oldIndex = questions.findIndex(q => q.id === active.id);
       const newIndex = questions.findIndex(q => q.id === over.id);
-      
+
       const reorderedQuestions = arrayMove(questions, oldIndex, newIndex);
       setQuestions(reorderedQuestions);
       updateForm({ backgroundMedia, selectedMediaData, questions: reorderedQuestions });
@@ -301,7 +324,7 @@ const FormBuilder = ({ formConfig, onFormUpdate, sampleImages, sampleVideos, edi
       let response;
       if (editMode && formId) {
         // Update existing form
-        response = await axios.put(`http://localhost:3001/api/forms/${formId}`, formData, {
+        response = await axios.put(`http://localhost:5000/api/forms/${formId}`, formData, {
           headers: {
             'Authorization': `Bearer ${localStorage.getItem('authToken')}`
           }
@@ -310,12 +333,12 @@ const FormBuilder = ({ formConfig, onFormUpdate, sampleImages, sampleVideos, edi
         // Create new form
         response = await createForm(formData);
       }
-      
+
       if (response.data?.response || response.response) {
-        const successMessage = editMode 
+        const successMessage = editMode
           ? `Form "${formTitle || 'Untitled Form'}" has been updated successfully!`
           : `Form "${formTitle || 'Untitled Form'}" has been published successfully!\nShareable link: ${window.location.origin}/form/${response.data?.form?.shareableLink || response.form?.shareableLink}`;
-        
+
         alert(successMessage);
         navigate('/dashboard');
       }
@@ -356,7 +379,7 @@ const FormBuilder = ({ formConfig, onFormUpdate, sampleImages, sampleVideos, edi
   }
 
   const updateQuestion = (id, field, value) => {
-    const updatedQuestions = questions.map(q => 
+    const updatedQuestions = questions.map(q =>
       q.id === id ? { ...q, [field]: value } : q
     )
     setQuestions(updatedQuestions)
@@ -364,8 +387,8 @@ const FormBuilder = ({ formConfig, onFormUpdate, sampleImages, sampleVideos, edi
   }
 
   const addOption = (questionId) => {
-    const updatedQuestions = questions.map(q => 
-      q.id === questionId 
+    const updatedQuestions = questions.map(q =>
+      q.id === questionId
         ? { ...q, options: [...(q.options || []), ''] }
         : q
     )
@@ -374,12 +397,12 @@ const FormBuilder = ({ formConfig, onFormUpdate, sampleImages, sampleVideos, edi
   }
 
   const updateOption = (questionId, optionIndex, value) => {
-    const updatedQuestions = questions.map(q => 
-      q.id === questionId 
-        ? { 
-            ...q, 
-            options: q.options.map((opt, idx) => idx === optionIndex ? value : opt)
-          }
+    const updatedQuestions = questions.map(q =>
+      q.id === questionId
+        ? {
+          ...q,
+          options: q.options.map((opt, idx) => idx === optionIndex ? value : opt)
+        }
         : q
     )
     setQuestions(updatedQuestions)
@@ -387,12 +410,12 @@ const FormBuilder = ({ formConfig, onFormUpdate, sampleImages, sampleVideos, edi
   }
 
   const removeOption = (questionId, optionIndex) => {
-    const updatedQuestions = questions.map(q => 
-      q.id === questionId 
-        ? { 
-            ...q, 
-            options: q.options.filter((_, idx) => idx !== optionIndex)
-          }
+    const updatedQuestions = questions.map(q =>
+      q.id === questionId
+        ? {
+          ...q,
+          options: q.options.filter((_, idx) => idx !== optionIndex)
+        }
         : q
     )
     setQuestions(updatedQuestions)
@@ -405,518 +428,571 @@ const FormBuilder = ({ formConfig, onFormUpdate, sampleImages, sampleVideos, edi
         {/* Builder Panel */}
         <div className="space-y-6">
           {/* Form Details */}
-          <div 
-            className="rounded-xl p-6 backdrop-blur-lg border border-white/20 shadow-2xl"
-            style={{
-              background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%)',
-              backdropFilter: 'blur(20px)',
-              boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1)'
-            }}
-          >
-            <h3 className="text-lg font-semibold text-white mb-4">Form Details</h3>
-            
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-white/80 mb-1">
-                  Form Title (Optional)
-                </label>
-                <input
-                  type="text"
-                  value={formTitle}
-                  onChange={(e) => setFormTitle(e.target.value)}
-                  placeholder="Enter form title..."
-                  className="w-full px-3 py-2 rounded-lg focus:ring-2 focus:ring-white/30 focus:border-white/40 outline-none transition-all duration-300 placeholder-white/60 text-white"
-                  style={{
-                    backgroundColor: 'rgba(255, 255, 255, 0.15)',
-                    backdropFilter: 'blur(20px)',
-                    border: '1px solid rgba(255, 255, 255, 0.2)'
-                  }}
-                />
-              </div>
+          <Card className="rounded-base border-2 border-border shadow-shadow bg-main">
+            <Collapsible open={isFormDetailsOpen} onOpenChange={setIsFormDetailsOpen}>
+              <CardContent className="p-6">
+                <CollapsibleTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    className="w-full justify-between p-0 h-auto hover:bg-transparent"
+                  >
+                    <h3 className="text-lg font-heading font-bold text-main-foreground">Form Details</h3>
+                    <svg
+                      className={`w-4 h-4 text-main-foreground transition-transform duration-200 ${isFormDetailsOpen ? 'rotate-180' : ''
+                        }`}
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </Button>
+                </CollapsibleTrigger>
 
-              <div>
-                <label className="block text-sm font-medium text-white/80 mb-1">
-                  Description (Optional)
-                </label>
-                <textarea
-                  value={formDescription}
-                  onChange={(e) => setFormDescription(e.target.value)}
-                  placeholder="Describe what this form is for..."
-                  rows={3}
-                  className="w-full px-3 py-2 rounded-lg focus:ring-2 focus:ring-white/30 focus:border-white/40 outline-none transition-all duration-300 placeholder-white/60 text-white resize-none"
-                  style={{
-                    backgroundColor: 'rgba(255, 255, 255, 0.15)',
-                    backdropFilter: 'blur(20px)',
-                    border: '1px solid rgba(255, 255, 255, 0.2)'
-                  }}
-                />
-              </div>
+                <CollapsibleContent className="mt-6">
+                  <div className="space-y-6">
+                    <div className="space-y-2">
+                      <label className="block text-sm font-base font-medium text-main-foreground/80">
+                        Form Title (Optional)
+                      </label>
+                      <Input
+                        type="text"
+                        value={formTitle}
+                        onChange={(e) => setFormTitle(e.target.value)}
+                        placeholder="Enter form title..."
+                        className="rounded-base border-2 border-border bg-main text-main-foreground placeholder:text-black font-base focus:ring-0 focus:border-border shadow-none"
+                      />
+                    </div>
 
-              {/* Name/Email Collection Settings */}
-              <div>
-                <label className="block text-sm font-medium text-white/80 mb-3">
-                  Submitter Information (At least one required)
-                </label>
-                <div className="space-y-2">
-                  <label className="flex items-center gap-3 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={requireName}
-                      onChange={(e) => {
-                        const newRequireName = e.target.checked;
-                        // If unchecking name and email is also unchecked, force email to be checked
-                        if (!newRequireName && !requireEmail) {
-                          setRequireEmail(true);
-                        }
-                        setRequireName(newRequireName);
-                      }}
-                      className="w-4 h-4 text-white bg-white/20 border-white/30 rounded focus:ring-white/30"
-                    />
-                    <span className="text-white/90 text-sm">Require Name</span>
-                  </label>
-                  <label className="flex items-center gap-3 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={requireEmail}
-                      onChange={(e) => {
-                        const newRequireEmail = e.target.checked;
-                        // If unchecking email and name is also unchecked, force name to be checked
-                        if (!newRequireEmail && !requireName) {
-                          setRequireName(true);
-                        }
-                        setRequireEmail(newRequireEmail);
-                      }}
-                      className="w-4 h-4 text-white bg-white/20 border-white/30 rounded focus:ring-white/30"
-                    />
-                    <span className="text-white/90 text-sm">Require Email</span>
-                  </label>
-                </div>
-                <p className="text-white/60 text-xs mt-2">
-                  These fields will appear first in your form before other questions
-                </p>
-              </div>
+                    <div className="space-y-2">
+                      <label className="block text-sm font-base font-medium text-main-foreground/80">
+                        Description (Optional)
+                      </label>
+                      <textarea
+                        value={formDescription}
+                        onChange={(e) => setFormDescription(e.target.value)}
+                        placeholder="Describe what this form is for..."
+                        rows={3}
+                        className="w-full px-3 py-2 rounded-base border-2 border-border bg-main text-main-foreground placeholder:text-black font-base focus:ring-0 focus:border-border outline-none resize-none"
+                      />
+                    </div>
 
-              {/* Form Display Settings */}
-              <div>
-                <label className="block text-sm font-medium text-white/80 mb-3">
-                  Form Display Options
-                </label>
-                <div className="space-y-2">
-                  <label className="flex items-center gap-3 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={showTitle}
-                      onChange={(e) => setShowTitle(e.target.checked)}
-                      className="w-4 h-4 text-white bg-white/20 border-white/30 rounded focus:ring-white/30"
-                    />
-                    <span className="text-white/90 text-sm">Show Form Title to Users</span>
-                  </label>
-                  <label className="flex items-center gap-3 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={showDescription}
-                      onChange={(e) => setShowDescription(e.target.checked)}
-                      className="w-4 h-4 text-white bg-white/20 border-white/30 rounded focus:ring-white/30"
-                    />
-                    <span className="text-white/90 text-sm">Show Form Description to Users</span>
-                  </label>
-                </div>
-                <p className="text-white/60 text-xs mt-2">
-                  Control what information users see when filling out your form
-                </p>
-              </div>
-            </div>
-          </div>
+                    {/* Name/Email Collection Settings */}
+                    <Card className="rounded-base border-2 border-border shadow-none bg-accent/10 bg-yellow-400">
+                      <CardContent className="p-4">
+                        <label className="block text-sm font-base font-medium text-main-foreground/80 mb-3 ">
+                          Submitter Information (At least one required)
+                        </label>
+                        <div className="space-y-3">
+                          <label className="flex items-center gap-3 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={requireName}
+                              onChange={(e) => {
+                                const newRequireName = e.target.checked;
+                                if (!newRequireName && !requireEmail) {
+                                  setRequireEmail(true);
+                                }
+                                setRequireName(newRequireName);
+                              }}
+                              className="w-4 h-4 rounded-none border-2 border-border bg-main text-accent focus:ring-0 focus:ring-offset-0"
+                            />
+                            <span className="text-main-foreground font-base text-sm">Require Name</span>
+                          </label>
+                          <label className="flex items-center gap-3 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={requireEmail}
+                              onChange={(e) => {
+                                const newRequireEmail = e.target.checked;
+                                if (!newRequireEmail && !requireName) {
+                                  setRequireName(true);
+                                }
+                                setRequireEmail(newRequireEmail);
+                              }}
+                              className="w-4 h-4 rounded-none border-2 border-border bg-main text-accent focus:ring-0 focus:ring-offset-0"
+                            />
+                            <span className="text-main-foreground font-base text-sm">Require Email</span>
+                          </label>
+                        </div>
+                        <p className="text-main-foreground/60 text-xs mt-3 font-base">
+                          These fields will appear first in your form before other questions
+                        </p>
+                      </CardContent>
+                    </Card>
+
+                    {/* Form Display Settings */}
+                    <Card className="rounded-base border-2 border-border shadow-none bg-accent/10 bg-yellow-400">
+                      <CardContent className="p-4">
+                        <label className="block text-sm font-base font-medium text-main-foreground/80 mb-3">
+                          Form Display Options
+                        </label>
+                        <div className="space-y-3">
+                          <label className="flex items-center gap-3 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={showTitle}
+                              onChange={(e) => setShowTitle(e.target.checked)}
+                              className="w-4 h-4 rounded-none border-2 border-border bg-main text-accent focus:ring-0 focus:ring-offset-0"
+                            />
+                            <span className="text-main-foreground font-base text-sm">Show Form Title to Users</span>
+                          </label>
+                          <label className="flex items-center gap-3 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={showDescription}
+                              onChange={(e) => setShowDescription(e.target.checked)}
+                              className="w-4 h-4 rounded-none border-2 border-border bg-main text-accent focus:ring-0 focus:ring-offset-0"
+                            />
+                            <span className="text-main-foreground font-base text-sm">Show Form Description to Users</span>
+                          </label>
+                        </div>
+                        <p className="text-main-foreground/60 text-xs mt-3 font-base">
+                          Control what information users see when filling out your form
+                        </p>
+                      </CardContent>
+                    </Card>
+                  </div>
+                </CollapsibleContent>
+              </CardContent>
+            </Collapsible>
+          </Card>
 
           {/* Background Media */}
-          <div 
-            className="rounded-xl p-6 backdrop-blur-lg border border-white/20 shadow-2xl"
-            style={{
-              background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%)',
-              backdropFilter: 'blur(20px)',
-              boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1)'
-            }}
-          >
-            <h2 className="text-lg font-semibold text-white mb-4">
-              Background Media
-            </h2>
-            
-            {/* Media Carousel */}
-            <div className="mb-6">
-              <label className="block text-sm font-medium text-white/80 mb-3">
+          <Card className="shadow-none p-0 bg-main text-main-foreground">
+            <CardContent className="p-6">
+              <h2 className="text-lg font-semibold text-white mb-4">
+                Background Media
+              </h2>
+
+              {/* Media Carousel */}
+              <label className="block text-sm font-base font-medium text-main-foreground/80 mb-3">
                 Choose Background Media
               </label>
-              <Carousel className="w-full max-w-full">
-                <CarouselContent className="-ml-2 md:-ml-4">
-                  {[...sampleImages, ...sampleVideos].map((media) => (
-                    <CarouselItem key={media.id} className="pl-2 md:pl-4 basis-1/2 md:basis-1/3">
-                      <div className="p-1">
-                        <Card 
-                          className={`cursor-pointer transition-all duration-300 overflow-hidden ${
-                            backgroundMedia === media.url
-                              ? 'ring-2 ring-white/60 border-white/60'
-                              : 'border-white/20 hover:border-white/40'
-                          }`}
-                          onClick={() => handleSampleMediaSelect(media)}
-                          style={{
-                            background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%)',
-                            backdropFilter: 'blur(10px)',
-                            border: backgroundMedia === media.url ? '2px solid rgba(255, 255, 255, 0.6)' : '1px solid rgba(255, 255, 255, 0.2)'
-                          }}
-                        >
-                          <CardContent className="p-0">
-                            <div className="aspect-[4/3] relative overflow-hidden rounded-lg">
-                              {media.type === 'video' ? (
-                                <video
-                                  src={media.url}
-                                  className="w-full h-full object-cover"
-                                  muted
-                                  loop
-                                  onMouseEnter={(e) => e.target.play()}
-                                  onMouseLeave={(e) => e.target.pause()}
-                                />
-                              ) : (
-                                <img
-                                  src={media.url}
-                                  alt={media.name}
-                                  className="w-full h-full object-cover"
-                                />
-                              )}
-                            </div>
-                          </CardContent>
-                        </Card>
-                      </div>
-                    </CarouselItem>
-                  ))}
-                </CarouselContent>
-                <CarouselPrevious />
-                <CarouselNext />
-              </Carousel>
-            </div>
-
-            {/* Custom Media Upload */}
-            <div className="mb-6">
-              <label className="block text-sm font-medium text-white/80 mb-2">
-                Or Upload Custom Media
-              </label>
-              <input
-                type="file"
-                accept="image/*,video/*"
-                onChange={handleBackgroundUpload}
-                className="block w-full text-sm text-white/80 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:text-white transition-all duration-300"
-                style={{
-                  backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                  backdropFilter: 'blur(10px)',
-                  border: '1px solid rgba(255, 255, 255, 0.2)'
-                }}
-              />
-              {backgroundMedia && selectedMediaData && (
-                <div className="mt-3">
-                  {selectedMediaData.type === 'video' ? (
-                    <video
-                      src={backgroundMedia}
-                      className="w-full h-32 object-cover rounded-lg"
-                      muted
-                      loop
-                      autoPlay
-                    />
-                  ) : (
-                    <img
-                      src={backgroundMedia}
-                      alt="Background preview"
-                      className="w-full h-32 object-cover rounded-lg"
-                    />
-                  )}
-                  <p className="text-xs text-gray-500 mt-1">
-                    Dimensions: {selectedMediaData.width}×{selectedMediaData.height}px
-                    {selectedMediaData.type === 'video' && ' (Video)'}
-                  </p>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Add Question */}
-          <div 
-            className="rounded-xl p-6 backdrop-blur-lg border border-white/20 shadow-2xl"
-            style={{
-              background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%)',
-              backdropFilter: 'blur(20px)',
-              boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1)'
-            }}
-          >
-            <h3 className="text-lg font-semibold text-white mb-4">
-              Add Question
-            </h3>
-            
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-white/80 mb-1">
-                  Question Text
-                </label>
-                <input
-                  type="text"
-                  value={newQuestion.question}
-                  onChange={(e) => setNewQuestion({...newQuestion, question: e.target.value})}
-                  placeholder="Enter your question..."
-                  className="w-full px-3 py-2 rounded-lg focus:ring-2 focus:ring-white/30 focus:border-white/40 outline-none transition-all duration-300 placeholder-white/60 text-white"
-                  style={{
-                    backgroundColor: 'rgba(255, 255, 255, 0.15)',
-                    backdropFilter: 'blur(20px)',
-                    border: '1px solid rgba(255, 255, 255, 0.2)'
-                  }}
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-white/80 mb-1">
-                  Question Type
-                </label>
-                <select
-                  value={newQuestion.type}
-                  onChange={(e) => setNewQuestion({...newQuestion, type: e.target.value})}
-                  className="w-full px-3 py-2 rounded-lg focus:ring-2 focus:ring-white/30 focus:border-white/40 outline-none transition-all duration-300 text-white"
-                  style={{
-                    backgroundColor: 'rgba(255, 255, 255, 0.15)',
-                    backdropFilter: 'blur(20px)',
-                    border: '1px solid rgba(255, 255, 255, 0.2)'
-                  }}
-                >
-                  <option value="text">Text Input</option>
-                  <option value="textarea">Textarea</option>
-                  <option value="select">Dropdown</option>
-                  <option value="radio">Radio Buttons</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-white/80 mb-1">
-                  Placeholder Text
-                </label>
-                <input
-                  type="text"
-                  value={newQuestion.placeholder}
-                  onChange={(e) => setNewQuestion({...newQuestion, placeholder: e.target.value})}
-                  placeholder="Enter placeholder text..."
-                  className="w-full px-3 py-2 rounded-lg focus:ring-2 focus:ring-white/30 focus:border-white/40 outline-none transition-all duration-300 placeholder-white/60 text-white"
-                  style={{
-                    backgroundColor: 'rgba(255, 255, 255, 0.15)',
-                    backdropFilter: 'blur(20px)',
-                    border: '1px solid rgba(255, 255, 255, 0.2)'
-                  }}
-                />
-              </div>
-
-              {(newQuestion.type === 'select' || newQuestion.type === 'radio') && (
-                <div>
-                  <label className="block text-sm font-medium text-white/80 mb-1">
-                    Options
-                  </label>
-                  <div className="space-y-2">
-                    {(newQuestion.options || []).map((option, index) => (
-                      <div key={index} className="flex gap-2">
-                        <input
-                          type="text"
-                          value={option}
-                          onChange={(e) => {
-                            const newOptions = [...(newQuestion.options || [])]
-                            newOptions[index] = e.target.value
-                            setNewQuestion({...newQuestion, options: newOptions})
-                          }}
-                          placeholder={`Option ${index + 1}`}
-                          className="flex-1 px-3 py-2 rounded-lg focus:ring-2 focus:ring-white/30 focus:border-white/40 outline-none transition-all duration-300 placeholder-white/60 text-white"
-                          style={{
-                            backgroundColor: 'rgba(255, 255, 255, 0.15)',
-                            backdropFilter: 'blur(20px)',
-                            border: '1px solid rgba(255, 255, 255, 0.2)'
-                          }}
-                        />
-                        <button
-                          onClick={() => {
-                            const newOptions = (newQuestion.options || []).filter((_, idx) => idx !== index)
-                            setNewQuestion({...newQuestion, options: newOptions})
-                          }}
-                          className="px-3 py-2 text-red-400 hover:bg-red-500/20 rounded-lg transition-colors"
-                        >
-                          ×
-                        </button>
-                      </div>
+              <div className="w-full flex-col items-center gap-4 flex mb-6">
+                <Carousel className="w-full max-w-[200px]">
+                  <CarouselContent>
+                    {[...sampleImages, ...sampleVideos].map((media, index) => (
+                      <CarouselItem key={media.id}>
+                        <div className="p-[10px]">
+                          <ImageCard
+                            imageUrl={media.url}
+                            caption={media.name}
+                            onClick={() => handleSampleMediaSelect(media)}
+                            className={backgroundMedia === media.url ? 'ring-2 ring-accent' : ''}
+                          />
+                        </div>
+                      </CarouselItem>
                     ))}
-                    <button
-                      onClick={() => setNewQuestion({
-                        ...newQuestion, 
-                        options: [...(newQuestion.options || []), '']
-                      })}
-                      className="text-white/80 hover:text-white text-sm font-medium transition-colors"
-                    >
-                      + Add Option
-                    </button>
+                  </CarouselContent>
+                  <CarouselPrevious />
+                  <CarouselNext />
+                </Carousel>
+              </div>
+
+              {/* Custom Media Upload */}
+              <Card className="rounded-base border-2 border-border shadow-none bg-accent/10 mb-6 bg-yellow-400">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-center mb-4">
+                    <div className="h-px bg-border flex-1"></div>
+                    <span className="px-4 text-main-foreground/80 font-base text-sm font-medium">OR</span>
+                    <div className="h-px bg-border flex-1"></div>
                   </div>
-                </div>
-              )}
 
-              <button
-                onClick={addQuestion}
-                className="w-full py-2 px-4 rounded-lg text-white font-medium transition-all duration-300 hover:scale-105"
-                style={{
-                  background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(0, 0, 0, 0.3) 50%, rgba(255, 255, 255, 0.1) 100%)',
-                  backdropFilter: 'blur(10px)',
-                  border: '1px solid rgba(255, 255, 255, 0.3)',
-                  boxShadow: '0 8px 32px rgba(0, 0, 0, 0.15)'
-                }}
-              >
-                Add Question
-              </button>
-            </div>
-          </div>
+                  <label className="block text-sm font-base font-medium text-main-foreground/80 mb-3 text-center">
+                    Upload Custom Media
+                  </label>
 
-          {/* Save Form */}
-          <div 
-            className="rounded-xl p-6 backdrop-blur-lg border border-white/20 shadow-2xl"
-            style={{
-              background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%)',
-              backdropFilter: 'blur(20px)',
-              boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1)'
-            }}
-          >
-            <div className="text-center">
-              <h3 className="text-lg font-semibold text-white mb-4">
-                Publish Your Form
-              </h3>
-              <p className="text-white/70 text-sm mb-4">
-                Once published, you'll get a shareable link that anyone can use to fill out your form.
-              </p>
-              <button
-                onClick={handleSaveForm}
-                disabled={saving || questions.length === 0}
-                className="w-full py-3 px-6 rounded-xl font-medium transition-all duration-300 text-white relative overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed"
-                style={{
-                  background: saving 
-                    ? 'rgba(34, 197, 94, 0.3)' 
-                    : 'linear-gradient(135deg, rgba(34, 197, 94, 0.8) 0%, rgba(34, 197, 94, 0.9) 50%, rgba(34, 197, 94, 0.7) 100%)',
-                  backdropFilter: 'blur(10px)',
-                  border: '1px solid rgba(34, 197, 94, 0.2)',
-                  boxShadow: '0 8px 32px rgba(34, 197, 94, 0.15)'
-                }}
-              >
-                {saving && (
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                  </div>
-                )}
-                <span className={saving ? 'opacity-0' : 'opacity-100'}>
-                  {saving ? (editMode ? 'Updating...' : 'Publishing...') : (editMode ? 'Update Form' : 'Publish Form')}
-                </span>
-              </button>
-            </div>
-          </div>
-
-          {/* Questions List with Drag & Drop */}
-          {questions.length > 0 && (
-            <div 
-              className="rounded-xl p-6 backdrop-blur-lg border border-white/20 shadow-2xl"
-              style={{
-                background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%)',
-                backdropFilter: 'blur(20px)',
-                boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1)'
-              }}
-            >
-              <h3 className="text-lg font-semibold text-white mb-4">
-                Questions ({questions.length}) - Drag to reorder
-              </h3>
-              
-              <DndContext
-                sensors={sensors}
-                collisionDetection={closestCenter}
-                onDragEnd={handleDragEnd}
-              >
-                <SortableContext
-                  items={questions.map(q => q.id)}
-                  strategy={verticalListSortingStrategy}
-                >
-                  {questions.map((question, index) => (
-                    <SortableQuestionItem
-                      key={question.id}
-                      question={question}
-                      index={index}
-                      updateQuestion={updateQuestion}
-                      removeQuestion={removeQuestion}
+                  <div className="relative">
+                    <input
+                      type="file"
+                      accept="image/*,video/*"
+                      onChange={handleBackgroundUpload}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                     />
-                  ))}
-                </SortableContext>
-              </DndContext>
-            </div>
-          )}
+                    <div className="w-full px-4 py-3 rounded-base border-2 border-border bg-main text-main-foreground font-base text-sm text-center hover:bg-accent/20 transition-colors duration-200 cursor-pointer">
+                      <div className="flex items-center justify-center gap-2">
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                        </svg>
+                        <span>Choose Image or Video</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <p className="text-main-foreground/60 text-xs mt-2 text-center font-base">
+                    Supports JPG, PNG, GIF, MP4, WebM
+                  </p>
+                </CardContent>
+              </Card>
+            </CardContent>
+          </Card>
+
+
+
         </div>
 
-        {/* Live Preview */}
-        <div className="lg:sticky lg:top-6">
-          <div 
-            className="rounded-xl p-6 backdrop-blur-lg border border-white/20 shadow-2xl"
-            style={{
-              background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%)',
-              backdropFilter: 'blur(20px)',
-              boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1)'
-            }}
-          >
-            <h3 className="text-lg font-semibold text-white mb-4">
-              Live Preview
-            </h3>
-            <div className="border-2 border-dashed border-gray-200 rounded-lg p-4 min-h-[400px]">
-              {backgroundMedia ? (
-                <div className="relative w-full h-96 rounded-lg overflow-hidden">
-                  {selectedMediaData?.type === 'video' ? (
-                    <video
-                      src={backgroundMedia}
-                      className="absolute inset-0 w-full h-full object-cover"
-                      muted
-                      loop
-                      autoPlay
-                    />
-                  ) : (
-                    <div 
-                      className="absolute inset-0 w-full h-full"
-                      style={{
-                        backgroundImage: `url(${backgroundMedia})`,
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center'
-                      }}
-                    />
-                  )}
-                  {questions.length > 0 ? (
-                    <div className="absolute inset-0 flex items-center justify-center p-4">
-                      <div className="bg-white rounded-2xl shadow-lg p-6 max-w-md w-full">
-                        <h4 className="text-xl font-semibold text-gray-900 mb-4 text-center">
-                          {questions[0].question}
-                        </h4>
-                        <input
-                          type="text"
-                          placeholder={questions[0].placeholder || "Enter your answer..."}
-                          className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 mb-4"
-                          disabled
-                        />
-                        <button className="w-full bg-gradient-to-r from-blue-500 to-indigo-600 text-white py-3 rounded-xl font-medium">
-                          Next
-                        </button>
+        {/* Right Column */}
+        <div className="flex flex-col lg:h-screen lg:sticky lg:top-6">
+          {/* Live Preview - Fixed */}
+          <div className="mb-6">
+            <Card className="rounded-base border-2 border-border shadow-shadow bg-main">
+              <Collapsible open={isLivePreviewOpen} onOpenChange={setIsLivePreviewOpen}>
+                <CardContent className="p-6">
+                  <CollapsibleTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      className="w-full justify-between p-0 h-auto hover:bg-transparent"
+                    >
+                      <h3 className="text-lg font-heading font-bold text-main-foreground">Live Preview</h3>
+                      <svg
+                        className={`w-4 h-4 text-main-foreground transition-transform duration-200 ${isLivePreviewOpen ? 'rotate-180' : ''
+                          }`}
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </Button>
+                  </CollapsibleTrigger>
+
+                  <CollapsibleContent className="mt-6">
+                    <Card className="rounded-base border-2 border-border shadow-none bg-accent/5 min-h-[400px]">
+                      <CardContent className="p-4">
+                        {backgroundMedia ? (
+                          <div className="relative w-full h-96 rounded-base overflow-hidden border-2 border-border">
+                            {selectedMediaData?.type === 'video' ? (
+                              <video
+                                src={backgroundMedia}
+                                className="absolute inset-0 w-full h-full object-cover"
+                                muted
+                                loop
+                                autoPlay
+                              />
+                            ) : (
+                              <div
+                                className="absolute inset-0 w-full h-full"
+                                style={{
+                                  backgroundImage: `url(${backgroundMedia})`,
+                                  backgroundSize: 'cover',
+                                  backgroundPosition: 'center'
+                                }}
+                              />
+                            )}
+                            {questions.length > 0 ? (
+                              <div className="absolute inset-0 flex items-center justify-center p-4">
+                                <Card className="rounded-base border-2 border-border shadow-shadow bg-main max-w-md w-full">
+                                  <CardContent className="p-6">
+                                    <h4 className="text-xl font-heading font-bold text-main-foreground mb-4 text-center">
+                                      {questions[0].question}
+                                    </h4>
+                                    <Input
+                                      type="text"
+                                      placeholder={questions[0].placeholder || "Enter your answer..."}
+                                      className="rounded-base border-2 border-border bg-main text-main-foreground placeholder:text-black font-base focus:ring-0 focus:border-border shadow-none mb-4"
+                                      disabled
+                                    />
+                                    <Button className="w-full rounded-base border-2 border-border bg-accent text-accent-foreground font-heading font-bold shadow-shadow hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none transition-all duration-200">
+                                      Next
+                                    </Button>
+                                  </CardContent>
+                                </Card>
+                              </div>
+                            ) : (
+                              <div className="absolute inset-0 flex items-center justify-center">
+                                <Card className="rounded-base border-2 border-border shadow-shadow bg-main/90">
+                                  <CardContent className="p-4">
+                                    <p className="text-main-foreground text-lg font-base font-medium text-center">
+                                      Add questions to see preview
+                                    </p>
+                                  </CardContent>
+                                </Card>
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="flex items-center justify-center h-96">
+                            <Card className="rounded-base border-2 border-border shadow-none bg-yellow-400">
+                              <CardContent className="p-6 text-center">
+                                <div className="mb-4">
+                                  <svg className="w-16 h-16 mx-auto text-main-foreground/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                  </svg>
+                                </div>
+                                <p className="text-lg font-base font-medium text-main-foreground mb-2">No background media selected</p>
+                                <p className="text-sm font-base text-main-foreground/60">Choose an image or video to see the preview</p>
+                              </CardContent>
+                            </Card>
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </CollapsibleContent>
+                </CardContent>
+              </Collapsible>
+            </Card>
+          </div>
+
+          {/* Scrollable Content */}
+          <div className="flex-1 lg:overflow-y-auto lg:max-h-[calc(100vh-500px)] space-y-6 scrollbar-hide">
+            {/* Questions List with Drag & Drop */}
+            {questions.length > 0 && (
+              <Card className="rounded-base border-2 border-border shadow-shadow bg-main">
+                <Collapsible open={isQuestionsOpen} onOpenChange={setIsQuestionsOpen}>
+                  <CardContent className="p-6">
+                    <CollapsibleTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        className="w-full justify-between p-0 h-auto hover:bg-transparent"
+                      >
+                        <h3 className="text-lg font-heading font-bold text-main-foreground">
+                          Questions ({questions.length}) - Drag to reorder
+                        </h3>
+                        <svg
+                          className={`w-4 h-4 text-main-foreground transition-transform duration-200 ${isQuestionsOpen ? 'rotate-180' : ''
+                            }`}
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </Button>
+                    </CollapsibleTrigger>
+
+                    <CollapsibleContent className="mt-6">
+                      <DndContext
+                        sensors={sensors}
+                        collisionDetection={closestCenter}
+                        onDragEnd={handleDragEnd}
+                      >
+                        <SortableContext
+                          items={questions.map(q => q.id)}
+                          strategy={verticalListSortingStrategy}
+                        >
+                          {questions.map((question, index) => (
+                            <SortableQuestionItem
+                              key={question.id}
+                              question={question}
+                              index={index}
+                              updateQuestion={updateQuestion}
+                              removeQuestion={removeQuestion}
+                            />
+                          ))}
+                        </SortableContext>
+                      </DndContext>
+                    </CollapsibleContent>
+                  </CardContent>
+                </Collapsible>
+              </Card>
+            )}
+
+            {/* Add Question */}
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button className="w-full rounded-base border-2 border-border bg-accent text-accent-foreground font-heading font-bold shadow-shadow hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none transition-all duration-200">
+                  <div className="flex items-center gap-2">
+                    <div className="w-5 h-5 rounded-base border-2 border-accent-foreground bg-accent-foreground text-accent flex items-center justify-center font-heading font-bold text-xs">
+                      +
+                    </div>
+                    Add Question
+                  </div>
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[500px] rounded-base border-2 border-border shadow-shadow bg-main">
+                <form onSubmit={(e) => {
+                  e.preventDefault();
+                  addQuestion();
+                }}>
+                  <DialogHeader>
+                    <DialogTitle className="text-xl font-heading font-bold text-main-foreground">Add New Question</DialogTitle>
+                    <DialogDescription className="text-main-foreground/70 font-base">
+                      Create a new question for your form. Fill in the details below.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="grid gap-6 py-4">
+                    <div className="grid gap-3">
+                      <label htmlFor="question-text" className="text-sm font-base font-medium text-main-foreground/80">
+                        Question Text
+                      </label>
+                      <Input
+                        id="question-text"
+                        type="text"
+                        value={newQuestion.question}
+                        onChange={(e) => setNewQuestion({ ...newQuestion, question: e.target.value })}
+                        placeholder="Enter your question..."
+                        className="rounded-base border-2 border-border bg-main text-main-foreground placeholder:text-black font-base focus:ring-0 focus:border-border shadow-none"
+                        required
+                      />
+                    </div>
+                    <div className="grid gap-3">
+                      <label htmlFor="question-type" className="text-sm font-base font-medium text-main-foreground/80">
+                        Question Type
+                      </label>
+                      <select
+                        id="question-type"
+                        value={newQuestion.type}
+                        onChange={(e) => setNewQuestion({ ...newQuestion, type: e.target.value })}
+                        className="w-full px-3 py-2 rounded-base border-2 border-border bg-main text-main-foreground font-base focus:ring-0 focus:border-border outline-none"
+                      >
+                        <option value="text">Text Input</option>
+                        <option value="textarea">Textarea</option>
+                        <option value="select">Dropdown</option>
+                        <option value="radio">Radio Buttons</option>
+                      </select>
+                    </div>
+                    <div className="grid gap-3">
+                      <label htmlFor="question-placeholder" className="text-sm font-base font-medium text-main-foreground/80">
+                        Placeholder Text
+                      </label>
+                      <Input
+                        id="question-placeholder"
+                        type="text"
+                        value={newQuestion.placeholder}
+                        onChange={(e) => setNewQuestion({ ...newQuestion, placeholder: e.target.value })}
+                        placeholder="Enter placeholder text..."
+                        className="rounded-base border-2 border-border bg-main text-main-foreground placeholder:text-black font-base focus:ring-0 focus:border-border shadow-none"
+                      />
+                    </div>
+                    {(newQuestion.type === 'select' || newQuestion.type === 'radio') && (
+                      <div className="grid gap-3">
+                        <label className="text-sm font-base font-medium text-main-foreground/80">
+                          Options
+                        </label>
+                        <div className="space-y-3">
+                          {(newQuestion.options || []).map((option, index) => (
+                            <div key={index} className="flex gap-2">
+                              <Input
+                                type="text"
+                                value={option}
+                                onChange={(e) => {
+                                  const newOptions = [...(newQuestion.options || [])]
+                                  newOptions[index] = e.target.value
+                                  setNewQuestion({ ...newQuestion, options: newOptions })
+                                }}
+                                placeholder={`Option ${index + 1}`}
+                                className="flex-1 rounded-base border-2 border-border bg-main text-main-foreground placeholder:text-black font-base focus:ring-0 focus:border-border shadow-none"
+                              />
+                              <Button
+                                type="button"
+                                onClick={() => {
+                                  const newOptions = (newQuestion.options || []).filter((_, idx) => idx !== index)
+                                  setNewQuestion({ ...newQuestion, options: newOptions })
+                                }}
+                                variant="outline"
+                                size="sm"
+                                className="px-3 rounded-base border-2 border-border bg-main text-red-500 hover:bg-red-500/10 hover:text-red-600 font-base"
+                              >
+                                ×
+                              </Button>
+                            </div>
+                          ))}
+                          <Button
+                            type="button"
+                            onClick={() => setNewQuestion({
+                              ...newQuestion,
+                              options: [...(newQuestion.options || []), '']
+                            })}
+                            variant="ghost"
+                            size="sm"
+                            className="text-main-foreground/80 hover:text-main-foreground font-base"
+                          >
+                            + Add Option
+                          </Button>
+                        </div>
                       </div>
-                    </div>
-                  ) : (
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <p className="text-white text-lg font-medium bg-black/50 px-4 py-2 rounded-lg">
-                        Add questions to see preview
-                      </p>
-                    </div>
-                  )}
+                    )}
+                  </div>
+                  <DialogFooter>
+                    <DialogClose asChild>
+                      <Button variant="neutral" type="button">Cancel</Button>
+                    </DialogClose>
+                    <Button
+                      type="submit"
+                      className="rounded-base border-2 border-border bg-accent text-accent-foreground font-heading font-bold shadow-shadow hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none transition-all duration-200"
+                    >
+                      Add Question
+                    </Button>
+                  </DialogFooter>
+                </form>
+              </DialogContent>
+            </Dialog>
+
+            {/* Publish Form */}
+            <HoverCard openDelay={200} closeDelay={100}>
+              <HoverCardTrigger asChild>
+                <div>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button
+                        disabled={saving || questions.length === 0}
+                        className="w-full h-12 rounded-base border-2 border-border bg-green-500 text-white font-heading font-bold shadow-shadow hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none transition-all duration-200 relative overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-x-0 disabled:hover:translate-y-0 disabled:hover:shadow-shadow"
+                      >
+                        {saving && (
+                          <div className="absolute inset-0 flex items-center justify-center">
+                            <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                          </div>
+                        )}
+                        <span className={saving ? 'opacity-0' : 'opacity-100'}>
+                          {saving ? (editMode ? 'Updating...' : 'Publishing...') : (editMode ? 'Update Form' : 'Publish Form')}
+                        </span>
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent className="rounded-base border-2 border-border shadow-shadow bg-main">
+                      <AlertDialogHeader>
+                        <AlertDialogTitle className="text-xl font-heading font-bold text-main-foreground">
+                          {editMode ? 'Update Your Form?' : 'Publish Your Form?'}
+                        </AlertDialogTitle>
+                        <AlertDialogDescription className="text-main-foreground/80 font-base">
+                          {editMode
+                            ? 'This will save your changes and update the existing form. All current responses will be preserved.'
+                            : 'Once published, you\'ll get a shareable link that anyone can use to fill out your form. You can always edit it later.'
+                          }
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel className="rounded-base border-2 border-border font-heading">Cancel</AlertDialogCancel>
+                        <AlertDialogAction
+                          onClick={handleSaveForm}
+                          className="rounded-base border-2 border-border bg-green-500 text-white font-heading font-bold shadow-shadow hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none"
+                        >
+                          {editMode ? 'Update Form' : 'Publish Form'}
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
                 </div>
-              ) : (
-                <div className="flex items-center justify-center h-96 text-gray-500">
-                  <div className="text-center">
-                    <p className="text-lg mb-2">No background media selected</p>
-                    <p className="text-sm">Choose an image or video to see the preview</p>
+              </HoverCardTrigger>
+              <HoverCardContent
+                className="w-80 rounded-base border-2 border-border shadow-shadow bg-yellow-400 text-black z-50"
+                side="top"
+                align="center"
+              >
+                <div className="space-y-3">
+                  <h4 className="text-lg font-heading font-bold text-black">
+                    {editMode ? 'Update Your Form' : 'Publish Your Form'}
+                  </h4>
+                  <p className="text-sm font-base text-black/80">
+                    {editMode
+                      ? 'Save your changes and update the existing form. All current responses will be preserved.'
+                      : 'Once published, you\'ll get a shareable link that anyone can use to fill out your form.'
+                    }
+                  </p>
+                  <div className="flex items-center gap-2 text-sm font-base text-black/90">
+                    <div className="w-4 h-4">
+                      <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                      </svg>
+                    </div>
+                    {questions.length === 0
+                      ? 'Add at least one question to publish'
+                      : `Ready to ${editMode ? 'update' : 'publish'} with ${questions.length} question${questions.length !== 1 ? 's' : ''}`
+                    }
                   </div>
                 </div>
-              )}
-            </div>
+              </HoverCardContent>
+            </HoverCard>
           </div>
         </div>
       </div>

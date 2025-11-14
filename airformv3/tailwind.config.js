@@ -11,16 +11,32 @@ export default {
   			inter: [
   				'Inter',
   				'sans-serif'
-  			]
+  			],
+  			base: ['Inter', 'sans-serif'],
+  			heading: ['Inter', 'sans-serif']
+  		},
+  		fontWeight: {
+  			base: '500',
+  			heading: '700'
   		},
   		boxShadow: {
   			card: '0 25px 50px -12px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.1)',
-  			'card-hover': '0 35px 60px -12px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.15)'
+  			'card-hover': '0 35px 60px -12px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.15)',
+  			shadow: 'var(--neo-shadow)',
+  			nav: '4px 4px 0px 0px var(--neo-border)',
+  			navDark: '4px 4px 0px 0px var(--neo-border)'
   		},
   		borderRadius: {
   			lg: 'var(--radius)',
   			md: 'calc(var(--radius) - 2px)',
-  			sm: 'calc(var(--radius) - 4px)'
+  			sm: 'calc(var(--radius) - 4px)',
+  			base: '5px'
+  		},
+  		spacing: {
+  			boxShadowX: '4px',
+  			boxShadowY: '4px',
+  			reverseBoxShadowX: '-4px',
+  			reverseBoxShadowY: '-4px'
   		},
   		colors: {
   			background: 'hsl(var(--background))',
@@ -62,7 +78,21 @@ export default {
   				'3': 'hsl(var(--chart-3))',
   				'4': 'hsl(var(--chart-4))',
   				'5': 'hsl(var(--chart-5))'
-  			}
+  			},
+  			// Neobrutalism colors
+  			'neo-background': 'var(--neo-background)',
+  			'neo-secondary-background': 'var(--neo-secondary-background)',
+  			'neo-foreground': 'var(--neo-foreground)',
+  			'neo-main': 'var(--neo-main)',
+  			'neo-main-foreground': 'var(--neo-main-foreground)',
+  			'neo-border': 'var(--neo-border)',
+  			'neo-ring': 'var(--neo-ring)',
+  			'neo-overlay': 'var(--neo-overlay)',
+  			// Aliases for easier use
+  			main: 'var(--neo-main)',
+  			'main-foreground': 'var(--neo-main-foreground)',
+  			'secondary-background': 'var(--neo-secondary-background)',
+  			darkBorder: 'var(--neo-border)'
   		}
   	}
   },
